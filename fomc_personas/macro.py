@@ -137,24 +137,70 @@ def _asof(s, date):
 
 
 def _yoy(monthly, date):
+    """YoY % change of the latest month (as of date) that has a year-ago observation. Stepping back
+    covers gaps in the series: BLS never published October 2025 CPI (government shutdown), so the
+    October 2026 print has no comparison and the September 2026 YoY is used until November's."""
     keys = sorted(k for k in monthly if k <= date)
-    if not keys:
-        return None
-    latest = keys[-1]
-    y, m, d = latest.split("-")
-    prior = f"{int(y) - 1}-{m}-{d}"
-    if prior not in monthly:
-        cand = [k for k in monthly if k.startswith(f"{int(y) - 1}-{m}")]
-        if not cand:
-            return None
-        prior = cand[0]
-    return (monthly[latest] / monthly[prior] - 1.0) * 100.0
+    for latest in reversed(keys):
+        y, m, d = latest.split("-")
+        prior = f"{int(y) - 1}-{m}-{d}"
+        if prior not in monthly:
+            cand = [k for k in monthly if k.startswith(f"{int(y) - 1}-{m}")]
+            if not cand:
+                continue
+            prior = cand[0]
+        return (monthly[latest] / monthly[prior] - 1.0) * 100.0
+    return None
+
+
+def _known(name, date):
+    """The monthly series `name` as it was known on `date` -- as up to date as possible, never future.
+      past date:  the ALFRED real-time vintage of `date`: every release out by then, at the values
+                  first reported (no later revisions). CPI, PCE and the jobs report come out at 8:30 ET,
+                  before a 2:00 pm FOMC decision, so a decision-day release counts. Cached under
+                  .cache/fred/vintage/ (committed: the backtest reads pinned inputs).
+      today:      a new prediction -- the latest FRED data, fetched fresh (current values, revisions
+                  included: all of it is known now). Not cached.
+    A failed fetch raises: never silently use a stale or revised series."""
+    import datetime as _dt
+    asof, today = pd.Timestamp(date).date().isoformat(), _dt.date.today().isoformat()
+    if asof > today:
+        raise ValueError(f"macro data requested for a future date {asof}")
+    sid = FRED_SERIES[name]
+    if asof == today:
+        out = _fred(sid, f"{int(asof[:4]) - 2}-01-01", asof)
+        if not out:
+            raise RuntimeError(f"FRED {sid}: empty response")
+        return out
+    cp = CACHE / "vintage" / name / f"{asof}.json"
+    if cp.exists():
+        return json.loads(cp.read_text())
+    url = (f"https://alfred.stlouisfed.org/graph/alfredgraph.csv?id={sid}&vintage_date={asof}"
+           f"&cosd={int(asof[:4]) - 2}-01-01&coed={asof}")
+    out = {}
+    for row in csv.DictReader(io.StringIO(requests.get(url, timeout=40).text)):
+        vals = list(row.values())
+        try:
+            out[vals[0]] = float(vals[1])
+        except (ValueError, TypeError, IndexError):
+            continue
+    if not out or max(out) > asof:
+        raise RuntimeError(f"ALFRED vintage {sid} as of {asof}: bad response ({len(out)} obs)")
+    cp.parent.mkdir(parents=True, exist_ok=True)
+    cp.write_text(json.dumps(out))
+    return out
 
 
 def macro_briefing(series, date):
-    """(snapshot dict, briefing string c^(t)) of as-of-date conditions for the given meeting date."""
-    cpi, pce = _yoy(series["cpi"], date), _yoy(series["core_pce"], date)
-    un, tgt = _asof(series["unrate"], date), _asof(series["target"], date)
+    """(snapshot dict, briefing string c^(t)) of the conditions known on `date`: inflation and
+    unemployment as known then (_known: real-time vintage for a past date, latest data for today);
+    the target ceiling in effect on `date` (a decision takes effect the next day, so on a meeting
+    date this is the pre-meeting level). A date not yet reached (a pending meeting) gets what is known
+    today."""
+    import datetime as _dt
+    known = min(date, _dt.date.today().isoformat())
+    cpi, pce = _yoy(_known("cpi", known), known), _yoy(_known("core_pce", known), known)
+    un, tgt = _asof(_known("unrate", known), known), _asof(series["target"], known)
     snap = {"date": date, "cpi_yoy": cpi, "core_pce_yoy": pce, "unrate": un, "target_upper": tgt}
     briefing = (
         f"Current U.S. economic conditions as of {date}: "
