@@ -1,23 +1,23 @@
 {
  "meeting": "2026-12-09",
  "asof": "2026-12-04",
- "p_cut": 0.0853,
- "p_hold": 0.5735,
- "p_hike": 0.3413,
+ "p_cut": 0.0528,
+ "p_hold": 0.4721,
+ "p_hike": 0.4751,
  "components": {
   "vote": {
-   "p_cut": 0.0693,
-   "p_hold": 0.4806,
-   "p_hike": 0.4501
+   "p_cut": 0.0362,
+   "p_hold": 0.3154,
+   "p_hike": 0.6484
   },
   "hawkdove": {
-   "p_cut": 0.1012,
-   "p_hold": 0.6663,
-   "p_hike": 0.2324
+   "p_cut": 0.0694,
+   "p_hold": 0.6288,
+   "p_hike": 0.3018
   }
  },
- "s_hike": 0.5142,
- "s_cut": 0.062,
+ "s_hike": 0.6807,
+ "s_cut": 0.0111,
  "n_members": 19,
  "n_questions": 25,
  "last_decision": "2026-10-28",
@@ -26,274 +26,274 @@
    "date": "2022-01-26",
    "label": "hold",
    "p_cut": 0.0,
-   "p_hold": 0.6193,
-   "p_hike": 0.3807
+   "p_hold": 0.6785,
+   "p_hike": 0.3215
   },
   {
    "date": "2022-03-16",
    "label": "hike",
    "p_cut": 0.0,
-   "p_hold": 0.7034,
-   "p_hike": 0.2966
+   "p_hold": 0.7519,
+   "p_hike": 0.2481
   },
   {
    "date": "2022-05-04",
    "label": "hike",
-   "p_cut": 0.0083,
-   "p_hold": 0.3958,
-   "p_hike": 0.5959
+   "p_cut": 0.01,
+   "p_hold": 0.4249,
+   "p_hike": 0.5651
   },
   {
    "date": "2022-06-15",
    "label": "hike",
-   "p_cut": 0.0056,
-   "p_hold": 0.2765,
-   "p_hike": 0.7179
+   "p_cut": 0.0066,
+   "p_hold": 0.2936,
+   "p_hike": 0.6999
   },
   {
    "date": "2022-07-27",
    "label": "hike",
-   "p_cut": 0.0015,
-   "p_hold": 0.0849,
-   "p_hike": 0.9136
+   "p_cut": 0.0018,
+   "p_hold": 0.0904,
+   "p_hike": 0.9078
   },
   {
    "date": "2022-09-21",
    "label": "hike",
-   "p_cut": 0.0013,
-   "p_hold": 0.0584,
-   "p_hike": 0.9403
+   "p_cut": 0.0015,
+   "p_hold": 0.0601,
+   "p_hike": 0.9384
   },
   {
    "date": "2022-11-02",
    "label": "hike",
-   "p_cut": 0.0012,
-   "p_hold": 0.0495,
-   "p_hike": 0.9493
+   "p_cut": 0.0013,
+   "p_hold": 0.0505,
+   "p_hike": 0.9482
   },
   {
    "date": "2022-12-14",
    "label": "hike",
-   "p_cut": 0.0052,
-   "p_hold": 0.1704,
-   "p_hike": 0.8244
+   "p_cut": 0.0054,
+   "p_hold": 0.1715,
+   "p_hike": 0.8231
   },
   {
    "date": "2023-02-01",
    "label": "hike",
-   "p_cut": 0.0059,
-   "p_hold": 0.1449,
-   "p_hike": 0.8492
+   "p_cut": 0.0065,
+   "p_hold": 0.1571,
+   "p_hike": 0.8364
   },
   {
    "date": "2023-03-22",
    "label": "hike",
-   "p_cut": 0.0074,
-   "p_hold": 0.1471,
-   "p_hike": 0.8455
+   "p_cut": 0.0078,
+   "p_hold": 0.1547,
+   "p_hike": 0.8375
   },
   {
    "date": "2023-05-03",
    "label": "hike",
-   "p_cut": 0.0129,
-   "p_hold": 0.215,
-   "p_hike": 0.7721
+   "p_cut": 0.0139,
+   "p_hold": 0.2332,
+   "p_hike": 0.7529
   },
   {
    "date": "2023-06-14",
    "label": "hold",
-   "p_cut": 0.0128,
-   "p_hold": 0.1948,
-   "p_hike": 0.7924
+   "p_cut": 0.0146,
+   "p_hold": 0.231,
+   "p_hike": 0.7544
   },
   {
    "date": "2023-07-26",
    "label": "hike",
-   "p_cut": 0.1362,
-   "p_hold": 0.6356,
-   "p_hike": 0.2282
+   "p_cut": 0.1355,
+   "p_hold": 0.6378,
+   "p_hike": 0.2268
   },
   {
    "date": "2023-09-20",
    "label": "hold",
-   "p_cut": 0.0478,
-   "p_hold": 0.7699,
-   "p_hike": 0.1824
+   "p_cut": 0.0473,
+   "p_hold": 0.7754,
+   "p_hike": 0.1773
   },
   {
    "date": "2023-11-01",
    "label": "hold",
-   "p_cut": 0.1769,
-   "p_hold": 0.6992,
-   "p_hike": 0.1239
+   "p_cut": 0.1837,
+   "p_hold": 0.7049,
+   "p_hike": 0.1114
   },
   {
    "date": "2023-12-13",
    "label": "hold",
-   "p_cut": 0.167,
-   "p_hold": 0.6916,
-   "p_hike": 0.1413
+   "p_cut": 0.1733,
+   "p_hold": 0.7021,
+   "p_hike": 0.1247
   },
   {
    "date": "2024-01-31",
    "label": "hold",
-   "p_cut": 0.0518,
-   "p_hold": 0.9097,
-   "p_hike": 0.0385
+   "p_cut": 0.0592,
+   "p_hold": 0.9091,
+   "p_hike": 0.0318
   },
   {
    "date": "2024-03-20",
    "label": "hold",
-   "p_cut": 0.0655,
-   "p_hold": 0.9104,
-   "p_hike": 0.0241
+   "p_cut": 0.0842,
+   "p_hold": 0.8982,
+   "p_hike": 0.0176
   },
   {
    "date": "2024-05-01",
    "label": "hold",
-   "p_cut": 0.0532,
-   "p_hold": 0.9233,
-   "p_hike": 0.0234
+   "p_cut": 0.0538,
+   "p_hold": 0.9249,
+   "p_hike": 0.0213
   },
   {
    "date": "2024-06-12",
    "label": "hold",
-   "p_cut": 0.0269,
-   "p_hold": 0.9601,
-   "p_hike": 0.013
+   "p_cut": 0.0277,
+   "p_hold": 0.9603,
+   "p_hike": 0.012
   },
   {
    "date": "2024-07-31",
    "label": "hold",
-   "p_cut": 0.0297,
-   "p_hold": 0.9587,
+   "p_cut": 0.0278,
+   "p_hold": 0.9606,
    "p_hike": 0.0116
   },
   {
    "date": "2024-09-18",
    "label": "cut",
-   "p_cut": 0.0435,
-   "p_hold": 0.9474,
-   "p_hike": 0.0091
+   "p_cut": 0.0392,
+   "p_hold": 0.9515,
+   "p_hike": 0.0092
   },
   {
    "date": "2024-11-07",
    "label": "cut",
-   "p_cut": 0.7649,
-   "p_hold": 0.2281,
-   "p_hike": 0.007
+   "p_cut": 0.7579,
+   "p_hold": 0.2349,
+   "p_hike": 0.0072
   },
   {
    "date": "2024-12-18",
    "label": "cut",
-   "p_cut": 0.8188,
-   "p_hold": 0.1754,
-   "p_hike": 0.0057
+   "p_cut": 0.8171,
+   "p_hold": 0.1771,
+   "p_hike": 0.0059
   },
   {
    "date": "2025-01-29",
    "label": "hold",
-   "p_cut": 0.7148,
-   "p_hold": 0.2762,
-   "p_hike": 0.009
+   "p_cut": 0.6944,
+   "p_hold": 0.2954,
+   "p_hike": 0.0102
   },
   {
    "date": "2025-03-19",
    "label": "hold",
-   "p_cut": 0.4217,
-   "p_hold": 0.52,
-   "p_hike": 0.0583
+   "p_cut": 0.3692,
+   "p_hold": 0.5618,
+   "p_hike": 0.069
   },
   {
    "date": "2025-05-07",
    "label": "hold",
-   "p_cut": 0.3036,
-   "p_hold": 0.6258,
-   "p_hike": 0.0706
+   "p_cut": 0.2625,
+   "p_hold": 0.6564,
+   "p_hike": 0.081
   },
   {
    "date": "2025-06-18",
    "label": "hold",
-   "p_cut": 0.0885,
-   "p_hold": 0.8909,
-   "p_hike": 0.0206
+   "p_cut": 0.0781,
+   "p_hold": 0.8991,
+   "p_hike": 0.0227
   },
   {
    "date": "2025-07-30",
    "label": "hold",
-   "p_cut": 0.0968,
+   "p_cut": 0.0943,
    "p_hold": 0.8831,
-   "p_hike": 0.0201
+   "p_hike": 0.0225
   },
   {
    "date": "2025-09-17",
    "label": "cut",
-   "p_cut": 0.0881,
-   "p_hold": 0.892,
-   "p_hike": 0.0199
+   "p_cut": 0.0805,
+   "p_hold": 0.8972,
+   "p_hike": 0.0223
   },
   {
    "date": "2025-10-29",
    "label": "cut",
-   "p_cut": 0.7847,
-   "p_hold": 0.2085,
-   "p_hike": 0.0069
+   "p_cut": 0.7724,
+   "p_hold": 0.2197,
+   "p_hike": 0.0079
   },
   {
    "date": "2025-12-10",
    "label": "cut",
-   "p_cut": 0.7668,
-   "p_hold": 0.2245,
-   "p_hike": 0.0087
+   "p_cut": 0.7659,
+   "p_hold": 0.2243,
+   "p_hike": 0.0097
   },
   {
    "date": "2026-01-28",
    "label": "hold",
-   "p_cut": 0.3805,
-   "p_hold": 0.5952,
-   "p_hike": 0.0243
+   "p_cut": 0.3875,
+   "p_hold": 0.5868,
+   "p_hike": 0.0257
   },
   {
    "date": "2026-03-18",
    "label": "hold",
-   "p_cut": 0.2626,
-   "p_hold": 0.6482,
-   "p_hike": 0.0891
+   "p_cut": 0.2387,
+   "p_hold": 0.657,
+   "p_hike": 0.1043
   },
   {
    "date": "2026-04-29",
    "label": "hold",
-   "p_cut": 0.22,
-   "p_hold": 0.6857,
-   "p_hike": 0.0944
+   "p_cut": 0.181,
+   "p_hold": 0.6902,
+   "p_hike": 0.1288
   },
   {
    "date": "2026-06-17",
    "label": "hold",
-   "p_cut": 0.0655,
-   "p_hold": 0.8832,
-   "p_hike": 0.0512
+   "p_cut": 0.046,
+   "p_hold": 0.8521,
+   "p_hike": 0.1018
   },
   {
    "date": "2026-07-29",
    "label": "hold",
-   "p_cut": 0.0634,
-   "p_hold": 0.8847,
-   "p_hike": 0.0519
+   "p_cut": 0.047,
+   "p_hold": 0.8613,
+   "p_hike": 0.0917
   },
   {
    "date": "2026-09-16",
    "label": "hike",
-   "p_cut": 0.0525,
-   "p_hold": 0.8778,
-   "p_hike": 0.0697
+   "p_cut": 0.0326,
+   "p_hold": 0.8164,
+   "p_hike": 0.151
   },
   {
    "date": "2026-10-28",
    "label": "hold",
-   "p_cut": 0.0331,
-   "p_hold": 0.6568,
-   "p_hike": 0.3101
+   "p_cut": 0.0168,
+   "p_hold": 0.4735,
+   "p_hike": 0.5097
   }
  ]
 }

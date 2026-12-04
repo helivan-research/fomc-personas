@@ -1,11 +1,12 @@
 """Figure 2 — likeness of the persona collection: identifiability (blue) and detectability (orange).
 
 Col 1: high/low example densities. Col 2: each axis vs retrieval depth k. Col 3: (c) the two axes
-are uncorrelated; (f) neither tracks corpus size.
+are uncorrelated; (f) likeness vs. corpus size.
 
 Identifiability reuses the curated-30 persona responses (shared with fig_stance's cache). Detectability
 generates seeded held-out completions across k=0..5 — the heaviest figure; cached under
-paper/.cache/figure_likeness/. First run ~$3-5 / ~20 min; reruns plot instantly.
+paper/.cache/figure_likeness/. Retrieval as deployed: z(relevance) + persona.BETA z(recency), ages from
+today (k = 0 retrieves nothing). First run ~$3-5 / ~20 min; reruns plot instantly.
 
     OPENAI_API_KEY=sk-...  python paper/fig_likeness.py
 """
@@ -21,6 +22,7 @@ from scipy.stats import kendalltau
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import fomc_personas as fp
+from fomc_personas.persona import BETA
 
 KS = (0, 1, 2, 3, 4, 5)
 # Likeness needs a held-out test set (N_TEST quotes) AND a retrieval pool left after it, so members
@@ -37,13 +39,13 @@ plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.grid": True, 
 def _responses(df, members, queries, bios, k):
     """Curated-30 persona responses at depth k — reused from fig_stance's cache if present."""
     for d in RESP_DIRS:
-        p = d / f"resp_curated_k{k}.json"
+        p = d / (f"resp_curated_k{k}.json" if k == 0 else f"resp_curated_k{k}_b{BETA}.json")
         if p.exists():
             cached = json.loads(p.read_text())
             return {m: cached[m] for m in members if m in cached}   # the shared cache may hold more
     print(f"  generating identifiability responses (k={k}) ...")
     out = fp.respond(df, members, queries, bios, k=k)
-    (CACHE / f"resp_curated_k{k}.json").write_text(json.dumps(out))
+    (CACHE / (f"resp_curated_k{k}.json" if k == 0 else f"resp_curated_k{k}_b{BETA}.json")).write_text(json.dumps(out))
     return out
 
 
@@ -51,7 +53,8 @@ N_RUNS_DET = 3   # independent completion runs; detectability averaged per membe
 
 
 def _completions(pool, test, bios, k, r=0):
-    p = CACHE / (f"completions_k{k}.json" if r == 0 else f"completions_k{k}_r{r}.json")
+    tag = f"k{k}" if k == 0 else f"k{k}_b{BETA}"
+    p = CACHE / (f"completions_{tag}.json" if r == 0 else f"completions_{tag}_r{r}.json")
     if p.exists():
         return json.loads(p.read_text())
     print(f"  generating seeded completions (k={k}, run {r}) ...")
@@ -61,6 +64,14 @@ def _completions(pool, test, bios, k, r=0):
 
 
 def main():
+    plotdata = CACHE / "plotdata.pkl"
+    if "--replot" in sys.argv and plotdata.exists():
+        import pickle
+        L, members_u, confusion = pickle.loads(plotdata.read_bytes())
+        _plot(L)
+        _plot_confusion(members_u, confusion)
+        print(f"redrew {FIG / 'fig_likeness.pdf'} and fig_confusion.pdf from {plotdata}")
+        return
     df = fp.load_chunks(embeddings="cached")
     counts = df["member"].value_counts()
     excluded = sorted(counts[counts < MIN_CHUNKS].index)
@@ -116,8 +127,24 @@ def main():
          "detect_example": detect_example,
          "uniqueness": {"chance": 1.0 / len(members_u), "ks": list(KS), "per_member": uniq,
                         "example": uniq_example, "corpus_size": corpus_rel}}
+    import pickle
+    plotdata.write_bytes(pickle.dumps((L, members_u, confusion)))
     _plot(L)
     _plot_confusion(members_u, confusion)
+    u0, d3, d0 = uniq["0"], detect["3"], detect["0"]
+    both = [m for m in members_u if m in u3 and m in d3]
+    summary = {"n_members": len(members_u), "recall_k0_mean": float(np.mean(list(u0.values()))),
+               "recall_k0_below_chance": int(sum(v < 1.0 / len(members_u) for v in u0.values())),
+               "recall_k3_mean": float(np.mean(list(u3.values()))), "recall_k3_min": float(min(u3.values())),
+               "recall_k3_min_member": lo_u, "recall_k3_max": float(max(u3.values())), "recall_k3_max_member": hi_u,
+               "det_k0_median": float(np.median(list(d0.values()))), "det_k3_median": float(np.median(list(d3.values()))),
+               "floor": floor, "id_vs_det_tau": float(kendalltau([u3[m] for m in both], [d3[m] for m in both])[0]),
+               "id_vs_det_p": float(kendalltau([u3[m] for m in both], [d3[m] for m in both])[1]),
+               "id_vs_size_tau": float(id_t), "id_vs_size_p": float(id_p),
+               "det_vs_size_tau": float(dt_t), "det_vs_size_p": float(dt_p)}
+    (Path(__file__).resolve().parent / ".cache" / "history" / "likeness_summary.json").write_text(
+        json.dumps(summary, indent=1))
+    print("likeness summary:", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in summary.items()})
     print(f"wrote {FIG/'fig_likeness.pdf'}  (identifiability recall@3 mean="
           f"{np.mean(list(u3.values())):.2f}, detectability tau@3 median="
           f"{np.median(list(detect['3'].values())):.2f}, floor={floor:.2f})")
@@ -172,7 +199,7 @@ def _member_panel(a, pm, ks, members, color, refs, ylabel, title, ylim, xlabel=N
     a.set_xticks(ks); a.tick_params(axis="both", labelsize=6)
     if xlabel:
         a.set_xlabel(xlabel, fontsize=7)
-    a.legend(fontsize=6, loc="best")
+    a.legend(fontsize=6, loc="upper left")
 
 
 def _plot(L):
@@ -215,7 +242,7 @@ def _plot(L):
     ax_b.legend(fontsize=5.5, loc="lower left", frameon=False, handletextpad=0.3, borderpad=0.1)
     ax_b.set_xlabel("corpus size (chunks, log scale)", fontsize=7); ax_b.set_ylabel("likeness axis", fontsize=7)
     ax_b.set_ylim(-0.02, 1.02); ax_b.set_xticks([2, 3, 4]); ax_b.set_xticklabels(["$10^2$", "$10^3$", "$10^4$"])
-    ax_b.set_title("(f) neither axis tracks corpus size", fontsize=8); ax_b.tick_params(labelsize=6)
+    ax_b.set_title("(f) likeness vs. corpus size", fontsize=8); ax_b.tick_params(labelsize=6)
 
     ax_c = fig.add_subplot(gs[0, 1])
     _member_panel(ax_c, L["uniqueness"]["per_member"], L["uniqueness"]["ks"], members, blue,
@@ -231,7 +258,7 @@ def _plot(L):
     ax_e.text(0.96, 0.04, f"Kendall $\\tau={kendalltau(ux, ty)[0]:+.2f}$ (n.s.)",
               transform=ax_e.transAxes, fontsize=6, va="bottom", ha="right")
     ax_e.set_ylabel("detectability $\\hat\\tau$", fontsize=7)
-    ax_e.set_title("(c) the two axes are uncorrelated", fontsize=8); ax_e.tick_params(labelsize=6, labelbottom=False)
+    ax_e.set_title("(c) identifiability vs. detectability", fontsize=8); ax_e.tick_params(labelsize=6, labelbottom=False)
 
     ax_f = fig.add_subplot(gs[1, 1])
     _member_panel(ax_f, L["detect"], L["ks"], members, orange, [(floor, "real--real floor", "grey")],

@@ -120,9 +120,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .cache/fred paper/.cache/retrieval_cv/beta0.0_tau2.0_pit paper/.cache/figure_index_pit \
-                  paper/.cache/cut_battery_b0.6 paper/.cache/hike_battery_b0.6 paper/.cache/vote_parse \
-                  paper/.cache/qpool/neutral paper/.cache/qpool/parse \
+          git add .cache/fred paper/.cache/retrieval_cv/beta1.5_tau2.0_pit paper/.cache/figure_index_pit_b1.5 \
+                  paper/.cache/qpool/neutral_b1.5 paper/.cache/qpool/parse_b1.5 \
                   paper/.cache/live_forecast
           git commit -m "index update: weekly forecast and/or newly-completed FOMC meeting(s)" || exit 0
           git pull --rebase

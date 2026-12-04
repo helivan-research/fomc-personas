@@ -21,10 +21,10 @@ EOF
 
 # 1. stale generation caches out (committed ones remain in git history)
 log "clearing generation caches"
-rm -rf "$C/retrieval_cv/beta0.0_tau2.0_pit" "$C/figure_index_pit" \
-       "$C/cut_battery_b0.6" "$C/hike_battery_b0.6" "$C/live_forecast" \
-       "$C/figure_likeness" "$C/figure_stance"
-rm -f "$C"/vote_parse/hike_*.json "$C"/vote_parse/cut_*.json
+# (live_forecast/ is kept: archive.json is the record of every published estimate)
+rm -rf "$C/retrieval_cv/beta1.5_tau2.0_pit" "$C/figure_index_pit_b1.5" \
+       "$C/qpool/neutral_b1.5" "$C/qpool/parse_b1.5" \
+       "$C/figure_likeness" "$C/figure_stance" "$C/stance_reuters"
 
 # 2. figures that do not depend on the index
 log "fig_data";     python paper/fig_data.py

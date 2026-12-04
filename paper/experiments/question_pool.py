@@ -56,8 +56,12 @@ import hawkdove_forecast as H              # noqa: E402
 import vote_battery as V                   # noqa: E402
 from cut_battery import CUT_BATTERY        # noqa: E402
 
+from fomc_personas.persona import BETA as B, TAU as BTAU   # noqa: E402
+# Every answer at retrieval recency weight B (persona.BETA = 1.5). The original experiment ran at 0.6 (vote
+# side) and 0 (stance side); its caches stay in qpool/<name>/ and qpool/parse/, its results in OUT.
 POOL = ROOT / "paper" / ".cache" / "qpool"
-BETA0 = ROOT / "paper" / ".cache" / "retrieval_cv" / "beta0.0_tau2.0_pit"
+PARSE = POOL / f"parse_b{B}"
+BETA0 = F.CACHE.parent / "retrieval_cv" / f"beta{B}_tau{BTAU}_pit"   # the site index's 15 stance answers
 N_REP = 3
 VOTE_K = (1, 3, 5, 10, 20, 30, 50)
 STANCE_K = (1, 3, 5, 10, 15, 25, 35, 50)
@@ -187,7 +191,8 @@ NEW_STANCE = [
 
 def batteries():
     """{name: (questions, [parse directions])} -- every generated vote-side file family."""
-    b = {"cut_new": ([c for c, _ in NEW_PAIRS], ["cut"]),
+    b = {"cut_orig": (CUT_BATTERY, ["cut"]), "hike_orig": (V.HIKE_BATTERY, ["hike"]),
+         "cut_new": ([c for c, _ in NEW_PAIRS], ["cut"]),
          "hike_new": ([h for _, h in NEW_PAIRS], ["hike"]),
          "neutral": (NEUTRAL, ["cut", "hike"])}
     for r in range(1, N_REP + 1):
@@ -197,26 +202,27 @@ def batteries():
 
 
 def meeting_dates():
-    return sorted(p.stem.split("_", 1)[1] for p in V.HIKE_CACHE.glob("resp_*.json"))
+    return sorted(p.stem.split("_", 1)[1] for p in (ROOT / "paper" / ".cache" / "hike_battery_b0.6").glob("resp_*.json"))
 
 
 def generate():
+    V.BETA = B
     df = fp.load_chunks(embeddings="cached")
     bios = fp.load_bios()
     series = macro.load_fred()
     qv_stance = fp.embed(NEW_STANCE)
     for d in meeting_dates():
         for name, (qs, dirs) in batteries().items():
-            rp = POOL / name / f"resp_{d}.json"
+            rp = POOL / f"{name}_b{B}" / f"resp_{d}.json"
             V.generate_battery_at(df, bios, series, qs, d, rp)
             for direction in dirs:
-                V.parse_file(direction, rp, POOL / "parse" / f"{name}_{direction}_{d}.json")
-        sp = POOL / "stance_new" / f"resp_{d}.json"
+                V.parse_file(direction, rp, PARSE / f"{name}_{direction}_{d}.json")
+        sp = POOL / f"stance_new_b{B}" / f"resp_{d}.json"
         if not sp.exists():
             df_t = F._public_asof(df, d)
             rost = [m for m in F._roster(df_t) if roles.office_at(m, d) is not None]
             _, briefing = macro.macro_briefing(series, d)
-            resp = RCV._gen_meeting(df_t, rost, bios, briefing, NEW_STANCE, qv_stance, d, 0.0, 2.0)
+            resp = RCV._gen_meeting(df_t, rost, bios, briefing, NEW_STANCE, qv_stance, d, B, BTAU)
             sp.parent.mkdir(parents=True, exist_ok=True)
             sp.write_text(json.dumps(resp))
         print(f"  {d} done", flush=True)
@@ -236,9 +242,9 @@ def load_vote_items(dates):
                 items.setdefault(f"{tag}{qi}", {})[d] = {
                     m: (h.get(m, {}).get(qi, np.nan), c.get(m, {}).get(qi, np.nan)) for m in set(h) | set(c)}
 
-    P = POOL / "parse"
+    P = PARSE
     items = {}
-    items_from(lambda d: V.PARSE_CACHE / f"hike_{d}.json", lambda d: V.PARSE_CACHE / f"cut_{d}.json",
+    items_from(lambda d: P / f"hike_orig_hike_{d}.json", lambda d: P / f"cut_orig_cut_{d}.json",
                5, "ORIG", items)
     for r in range(1, N_REP + 1):
         items_from(lambda d: P / f"hike_rep{r}_hike_{d}.json", lambda d: P / f"cut_rep{r}_cut_{d}.json",
@@ -253,7 +259,7 @@ def load_vote_items(dates):
 def load_stance_items(dates, u):
     """{item: committee-mean projection per meeting (array over dates)} for the 50 stance questions."""
     out = {}
-    for tag, cdir, n in (("ST", BETA0, 15), ("STN", POOL / "stance_new", len(NEW_STANCE))):
+    for tag, cdir, n in (("ST", BETA0, 15), ("STN", POOL / f"stance_new_b{B}", len(NEW_STANCE))):
         cols = np.full((len(dates), n), np.nan)
         for i, d in enumerate(dates):
             resp = json.loads((cdir / f"resp_{d}.json").read_text())

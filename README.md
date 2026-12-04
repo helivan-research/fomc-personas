@@ -84,8 +84,8 @@ Each `paper/fig_*.py` is self-contained: it loads the data, regenerates any inte
   cached the generations; first run of each is a few dollars of `gpt-4o-mini`.
 - **the costly one** — `fig_index.py`: per-meeting generation across the historical roster
   (~10k+ generations for the PBI pass; the sensitivity grid in `experiments/cv_pit.py` is a full
-  pass *per setting*). With the caches under `paper/.cache/retrieval_cv/beta0.0_tau2.0_pit/` and
-  `paper/.cache/figure_index_pit/` present it replots in seconds with no paid calls. Note that a
+  pass *per setting*). With the caches under `paper/.cache/retrieval_cv/beta1.5_tau2.0_pit/` and
+  `paper/.cache/figure_index_pit_b1.5/` present it replots in seconds with no paid calls. Note that a
   fresh regeneration is *stochastic* (temperature 0.2), so exact headline numbers reproduce only
   from the caches.
 
@@ -106,10 +106,11 @@ starting at meeting 17; the evaluation window is 2022+ (n≈32). Retrieval is po
   raw-CPI control (0.63) and the no-briefing static index (0.60), the CPI margin significant
   ([0.05, 0.49]).
 - **Discrimination (2022+):** hike-vs-rest AUC 1.00, cut-vs-rest AUC 0.81.
-- **Retrieval has no tuned hyperparameter:** ranking is pure embedding relevance. Recency-weighted
-  variants (`experiments/cv_pit.py` grid) appeared to help only under the leaked corpus — the gain
-  was an artifact of up-weighting embargoed transcripts — and pure relevance is best on both the
-  evaluation window and the post-LLM-cutoff validation split.
+- **Retrieval has one hyperparameter, the same everywhere:** chunks are ranked by
+  z(relevance) + β z(recency), recency = exp(−age / 2 yr) from the as-of date, with β = 1.5
+  (`fomc_personas.persona.BETA`). β was chosen by likeness (experiment 30, point-in-time
+  detectability) and is also the best β for stance recovery against Reuters (experiment 31) and for
+  the forecast (experiment 32, leak-free walk-forward).
 
 ## License
 

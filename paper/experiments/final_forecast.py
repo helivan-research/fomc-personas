@@ -10,6 +10,9 @@ questions of experiment 22 ("cut, hold, or hike?"); both readings use those answ
         z-score; f = [-z, 0, z]
 Each reading tilts the run-length hazard prior over decision history since 2006 (zero-lower-bound rule)
 with its own lambda, fit exactly by maximum likelihood on earlier meetings; P = (P_VOTE + P_HD) / 2.
+Retrieval recency weight BETA = 1.5 (z(relevance) + beta * z(recency)), chosen by likeness (experiment 30,
+declared rule) and confirmed by stance recovery against Reuters (experiment 31); answers at other betas,
+and a leak-free walk-forward choice among them (experiment 32), are in paper/experiments/beta_forecast_cv.py.
 
 Run:  python paper/experiments/final_forecast.py      (backtest summary)
 """
@@ -24,6 +27,7 @@ for p in (ROOT, ROOT / "paper", ROOT / "paper" / "experiments"):
     sys.path.insert(0, str(p))
 
 import fomc_personas as fp                 # noqa: E402
+from fomc_personas.persona import BETA as PBETA, TAU as PTAU   # noqa: E402
 from fomc_personas import macro            # noqa: E402
 import probability_index as PI            # noqa: E402
 import hawkdove_forecast as H              # noqa: E402
@@ -31,8 +35,9 @@ import question_pool as Q                  # noqa: E402
 import simplify as S                       # noqa: E402
 
 QUESTIONS = Q.NEUTRAL
-RESP = Q.POOL / "neutral"                  # resp_{date}.json: {member: [answer per question]}
-PARSE = Q.POOL / "parse"                   # neutral_{hike|cut}_{date}.json: support/oppose/unclear
+BETA = PBETA                     # retrieval recency weight (1.5)
+RESP = Q.POOL / f"neutral_b{BETA}"         # resp_{date}.json: {member: [answer per question]}
+PARSE = Q.POOL / f"parse_b{BETA}"          # neutral_{hike|cut}_{date}.json: support/oppose/unclear
 
 
 def backtest_files(d):
@@ -67,16 +72,17 @@ def committee_projection(resp, u):
     return float(np.mean([(fp.embed(rs) @ u).mean() for rs in ans.values() if rs]))
 
 
-def build(pending=None):
+def build(pending=None, files_of=None):
     """Backtest over every decided meeting, plus (optionally) one undecided meeting appended at the end:
     pending = {"date": d, "resp": path, "parse": {"hike": path, "cut": path}}.
     Each forecast uses only meetings before it, so the pending meeting's placeholder outcome never
     enters its own forecast."""
+    files_of = files_of or backtest_files
     series = macro.load_fred()
     dec = macro.decisions(series)
     dates = [d for d in macro.FOMC_MEETINGS if dec[d]["bps"] is not None
-             and all(f.exists() for f in [backtest_files(d)[0], *backtest_files(d)[1].values()])]
-    files = {d: backtest_files(d) for d in dates}
+             and all(f.exists() for f in [files_of(d)[0], *files_of(d)[1].values()])]
+    files = {d: files_of(d) for d in dates}
     y = [int(np.sign(dec[d]["bps"])) for d in dates]
     if pending:
         dates = dates + [pending["date"]]

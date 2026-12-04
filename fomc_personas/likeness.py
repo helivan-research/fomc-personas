@@ -16,7 +16,7 @@ from sklearn.discriminant_analysis import LinearDiscriminantAnalysis as LDA
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_val_score
 
 from .embeddings import embed
-from .persona import generate, system_prompt
+from .persona import generate, rank, system_prompt
 
 N_TEST = 40
 SEED_FRAC = 0.5
@@ -90,7 +90,6 @@ def complete_seeded(pool, test, bios, k: int, model: str = "gpt-4o-mini"):
     for name in test:
         sysp = system_prompt(name, bios.get(name, ""))
         ptext = pool[name]["text"].values
-        pemb = np.vstack(pool[name]["embedding"].values) if k else None
         for j in range(len(test[name])):
             quote = test[name].iloc[j]["quote"]
             seed = _seed_of(quote)
@@ -100,7 +99,7 @@ def complete_seeded(pool, test, bios, k: int, model: str = "gpt-4o-mini"):
                         f"actually hold. Write approximately {nrem} more words; do not use emojis.\n\n"
                         f'Statement to continue: "{seed}"')
             else:
-                top = np.argsort(-(pemb @ embed([seed])[0]))[:k]
+                top = rank(pool[name], embed([seed])[0])[:k]        # persona retrieval, ages from today
                 retrieved = "\n".join(f"- {ptext[int(i)]}" for i in top)
                 user = (f"Here are statements/positions you have actually expressed:\n{retrieved}\n\n"
                         f"Continue the following statement in your own voice, expressing the views you "

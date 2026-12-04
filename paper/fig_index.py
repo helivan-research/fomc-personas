@@ -1,26 +1,26 @@
 """Figure 4 — the persona-based rate-action index (PBI).
 
-(a) PBI vs the fed funds target over 2018-2025; (b) PBI by realized decision (2022-25);
-(c) walk-forward OOS decision accuracy vs baselines (+ accuracy at decision changes, where the
-persistence baseline scores 0 by construction); (d) lead-lag -- Kendall tau of the PBI with the
-target LEVEL as the index is slid forward,
-against two mechanical controls (raw CPI; the no-briefing static index), both of which it exceeds.
+(a) PBI vs the fed funds target, 2018 through the last completed meeting; (b) PBI by realized
+decision (2022-26); (c) the published forecast (paper/experiments/final_forecast.py): P(cut) / P(hold)
+/ P(hike) for each meeting, made before it, with realized hikes and cuts marked; (d) lead-lag --
+Kendall tau of the PBI with the target LEVEL as the index is slid forward over the paper window
+(2018-2025), against two mechanical controls (raw CPI; the no-briefing static index).
 
 At each meeting the in-office roster's personas answer a fixed 15-question battery, prepended with an
 as-of-date macro briefing c^(t). Retrieval is POINT-IN-TIME (see _public_asof: embargoed FOMC
-transcripts are dated at their ~5-year release, strict day-before cutoff) and ranks by pure relevance
-(beta = 0; recency tilts were a leakage artifact under the pre-point-in-time corpus -- see
-paper/experiments/cv_pit.py). The walk-forward accuracy sits below the persistence baseline on this
+transcripts are dated at their ~5-year release, strict day-before cutoff) and ranks by
+z(relevance) + 1.5 z(recency), ages from the meeting date (persona.BETA; experiments 30-32). The walk-forward accuracy sits below the persistence baseline on this
 hold-heavy window; the probabilistic comparison under proper scoring is in
 paper/experiments/proper_scoring_table.py.
 
 Projected stances are averaged into the committee index. Generations are cached under
-paper/.cache/retrieval_cv/beta0.0_tau2.0_pit/ (built by retrieval_cv.index_series) and the ablations
-under paper/.cache/figure_index_pit/. With those caches present the figure plots in seconds.
+paper/.cache/retrieval_cv/beta1.5_tau2.0_pit/ (built by retrieval_cv.index_series) and the ablations
+under paper/.cache/figure_index_pit_b1.5/. With those caches present the figure plots in seconds.
 
     OPENAI_API_KEY=sk-...  python paper/fig_index.py
 """
 import json
+import os
 import sys
 from collections import Counter
 from pathlib import Path
@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import fomc_personas as fp
 from fomc_personas import macro, roles, persona
 
-CACHE = Path(__file__).resolve().parent / ".cache" / "figure_index_pit"   # v2: point-in-time filter
+CACHE = Path(__file__).resolve().parent / ".cache" / f"figure_index_pit_b{persona.BETA}"   # point-in-time
 CACHE.mkdir(parents=True, exist_ok=True)
 FIG = Path(__file__).resolve().parent / "figures"
 FIG.mkdir(exist_ok=True)
@@ -46,12 +46,8 @@ plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.grid": True, 
 MIN_OPINIONS, TOPK = 5, 3
 RED, BLUE, GREY = "#C44E52", "#4C72B0", "#999999"
 
-# The PBI uses PURE-RELEVANCE retrieval (beta=0). Under the point-in-time corpus the recency tilts
-# explored by experiments/cv_pit.py no longer help -- they were an artifact of the transcript
-# leak (recency up-weighted exactly the embargoed material). beta=0 is the no-knob default, best on
-# the eval window AND on the post-LLM-cutoff validation split (see .cache/retrieval_cv/
-# sensitivity_pit.json, built by experiments/cv_pit.py).
-RETRIEVAL_BETA, RETRIEVAL_TAU = "0.0", "2.0"
+# Retrieval recency weight: persona.BETA (1.5), the same everywhere in the paper and on the site.
+RETRIEVAL_BETA, RETRIEVAL_TAU = str(persona.BETA), str(persona.TAU)
 BETA_DIR = Path(__file__).resolve().parent / ".cache" / "retrieval_cv" / f"beta{RETRIEVAL_BETA}_tau{RETRIEVAL_TAU}_pit"
 
 
@@ -107,7 +103,7 @@ def _index_series(df, dec, bios, u, condition):
         tag = f"resp_{d}_{'cond' if condition else 'noc'}"
         resp = _cached(tag, lambda: persona.respond(
             df_t, rost, battery, bios, k=TOPK, briefing=(briefing if condition else None),
-            prompt_fn=persona.index_prompt))
+            prompt_fn=persona.index_prompt, asof=d))
         pos = {}
         for m, rs in resp.items():
             valid = [r for r in rs if r]
@@ -158,7 +154,7 @@ def _retrieved_index(df, dec, u):
         for m in _roster(df_t):
             g = df_t[df_t["member"] == m]
             emb = np.vstack(g["embedding"].values)
-            rows = [emb[np.argsort(-(emb @ qv[i]))[:TOPK]].mean(0) for i in range(len(battery))]
+            rows = [emb[persona.rank(g, qv[i], d)[:TOPK]].mean(0) for i in range(len(battery))]
             pos.append(float(np.mean(rows, axis=0) @ u))
         if pos:
             out[d] = float(np.mean(pos))
@@ -179,18 +175,18 @@ def _direct_vote(df, dec, bios):
             continue
         _, briefing = macro.macro_briefing(series, d)
         qv = fp.embed(["how would you vote on the federal funds rate at this meeting?"])[0]
-        votes = _cached(f"vote_{d}", lambda: _gen_votes(df_t, rost, bios, briefing, qv))
+        votes = _cached(f"vote_{d}", lambda: _gen_votes(df_t, rost, bios, briefing, qv, d))
         modal = Counter(votes.values()).most_common(1)[0][0] if votes else None
         out[d] = lab.get(modal, 0)
     return out
 
 
-def _gen_votes(df_t, rost, bios, briefing, qv):
+def _gen_votes(df_t, rost, bios, briefing, qv, d):
     metas, messages = [], []
     for m in rost:
         g = df_t[df_t["member"] == m]
         emb = np.vstack(g["embedding"].values)
-        retr = "\n".join(f"- {t}" for t in g["text"].values[np.argsort(-(emb @ qv))[:TOPK]])
+        retr = "\n".join(f"- {t}" for t in persona.retrieve(g, qv, TOPK, asof=d))
         user = (f"{briefing}\n\nHere are positions you have actually expressed:\n{retr}\n\n"
                 f"In light of these conditions, how would you vote at this FOMC meeting on the federal "
                 f'funds rate? Answer with exactly one word: "hike", "hold", or "cut".')
@@ -248,13 +244,14 @@ def main():
     bios = fp.load_bios()
     u = fp.axis(fp.load_anchors())
     series = macro.load_fred()
+    macro.FOMC_MEETINGS = list(macro.FOMC_MEETINGS) + macro.completed_live_meetings(series)
     dec = macro.decisions(series)
 
     print(f"PBI backtest (conditioned, point-in-time, beta={RETRIEVAL_BETA}) ...")
     if BETA_DIR.exists():
         pbi = _pbi_series(dec, u)
-    else:                                             # no tuned cache -> generate pure-relevance PBI
-        print(f"  ! {BETA_DIR} missing; generating it (pure relevance) via _index_series.")
+    else:                                             # no cache -> generate the PBI
+        print(f"  ! {BETA_DIR} missing; generating it via _index_series.")
         pbi = _index_series(df, dec, bios, u, condition=True)
     print("static query set (no c^(t)) ...")
     noc = _index_series(df, dec, bios, u, condition=False)
@@ -315,9 +312,10 @@ def main():
     # index. If the PBI's profile only matched the controls, "the PBI leads" would deflate to "the Fed
     # reacts to inflation with a lag."
     ll_shifts = np.arange(-2, 13)
-    ll_r, ll_tau = _lead_lag(idx, tgt, ll_shifts)
-    _, cpi_tau = _lead_lag(cpi, tgt, ll_shifts)
-    _, noc_tau = _lead_lag(noc_idx, tgt, ll_shifts)
+    win = np.array([d < "2026" for d in dates])                    # the paper window (lead_stats.py)
+    ll_r, ll_tau = _lead_lag(idx[win], tgt[win], ll_shifts)
+    _, cpi_tau = _lead_lag(cpi[win], tgt[win], ll_shifts)
+    _, noc_tau = _lead_lag(noc_idx[win], tgt[win], ll_shifts)
     kbest = int(ll_shifts[np.nanargmax(ll_tau)])
     i0 = list(ll_shifts).index(0)
     print(f"  lead-lag vs target: contemporaneous r={ll_r[i0]:.2f} tau={ll_tau[i0]:.2f} ; "
@@ -325,12 +323,15 @@ def main():
           f"(controls at +{kbest}: CPI tau={cpi_tau[list(ll_shifts).index(kbest)]:.2f}, "
           f"static tau={noc_tau[list(ll_shifts).index(kbest)]:.2f})")
 
-    _plot(dates, idx, tgt, labels, accs, base, (ll_shifts, ll_tau, cpi_tau, noc_tau),
-          (acc_chg["PBI"], n_chg))
-    print(f"wrote {FIG/'fig_index.pdf'}  (PBI acc={accs['PBI']:.2f} vs base {base:.2f})")
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "experiments"))
+    import final_forecast as FF                                    # the published forecast, panel (c)
+    ff = FF.build()
+    fc = {d: ff["P"][i] for i, d in enumerate(ff["dates"]) if not np.isnan(ff["P"][i, 0])}
+    _plot(dates, idx, tgt, labels, fc, (ll_shifts, ll_tau, cpi_tau, noc_tau))
+    print(f"wrote {FIG/'fig_index.pdf'}  (PBI acc={accs['PBI']:.2f} vs base {base:.2f}; lead peak tau {np.nanmax(ll_tau):.2f})")
 
 
-def _plot(dates, idx, tgt, labels, accs, base, leadlag, chg_stat=None):
+def _plot(dates, idx, tgt, labels, fc, leadlag):
     x = [np.datetime64(d) for d in dates]
     fig = plt.figure(figsize=(7.4, 4.45))
     gs = fig.add_gridspec(2, 3, height_ratios=[1.0, 1.02], width_ratios=[1.0, 1.28, 1.02],
@@ -361,28 +362,54 @@ def _plot(dates, idx, tgt, labels, accs, base, leadlag, chg_stat=None):
             axc.hlines(np.median(ys), i - .26, i + .26, color="k", lw=1.3)
     cnt = {c: sum(1 for d in m22 if labels[dates.index(d)] == c) for c in ["hike", "hold", "cut"]}
     axc.set_xticks(range(3)); axc.set_xticklabels([f"{c}\n($n{{=}}{cnt[c]}$)" for c in ["hike", "hold", "cut"]], fontsize=6)
-    axc.set_ylabel("PBI", fontsize=7); axc.set_title("(b) PBI by decision (2022--25)", fontsize=8)
+    axc.set_ylabel("PBI", fontsize=7); axc.set_title("(b) PBI by decision (2022--26)", fontsize=8)
     axc.tick_params(labelsize=6)
 
     axb = fig.add_subplot(gs[1, 1])
-    order = ["chance", "Taylor", "retr.", "direct", "macro", "static", "PBI", "persist."]
-    vals = [accs[k] for k in order]
-    cols = [RED if k == "PBI" else (GREY if k == "persist." else "#CBCBCB") for k in order]
-    axb.bar(range(len(order)), vals, color=cols, width=.72)
-    for i, v in enumerate(vals):
-        if order[i] != "chance":
-            axb.text(i, v + .015, f"{v:.2f}", ha="center", fontsize=5.5)
-    axb.axhline(base, ls=":", color="0.4", lw=.8)
-    axb.text(0.02, base + .008, f"base rate ${base:.2f}$", transform=axb.get_yaxis_transform(),
-             ha="left", va="bottom", fontsize=5, color="0.4")
-    axb.set_xticks(range(len(order)))
-    axb.set_xticklabels(order, fontsize=6, rotation=35, ha="right", rotation_mode="anchor")
-    axb.set_ylim(0, .92); axb.set_ylabel("OOS accuracy", fontsize=7); axb.tick_params(labelsize=6)
-    axb.set_title("(c) decision accuracy vs. baselines", fontsize=8)
-    if chg_stat is not None:                                     # persistence wins the holds, not the turns
-        axb.text(.02, .96, f"at decision changes (n={chg_stat[1]}):\nPBI {chg_stat[0]:.2f}, persist. 0.00",
-                 transform=axb.transAxes, fontsize=5.2, va="top", color="0.25",
-                 bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="0.8", lw=.5))
+    fd = sorted(fc)
+    fx = [np.datetime64(d) for d in fd]
+    P = np.array([fc[d] for d in fd])
+    style = os.environ.get("FIG4C", "stack")          # panel (c) display variant (preview)
+    if style == "lines":
+        axb.plot(fx, P[:, 2], "-", color=RED, lw=1.2, label="P(hike)")
+        axb.plot(fx, P[:, 0], "-", color=BLUE, lw=1.2, label="P(cut)")
+        for c, col, mk in (("hike", RED, "^"), ("cut", BLUE, "v")):
+            dd = [(np.datetime64(d), fc[d][2 if c == "hike" else 0]) for d in fd if labels[dates.index(d)] == c]
+            axb.scatter([a for a, _ in dd], [b for _, b in dd], marker=mk, s=14, color=col, edgecolor="k",
+                        lw=.3, zorder=3, label=f"actual {c}")
+        axb.set_ylim(0, 1); axb.set_ylabel("forecast probability", fontsize=7)
+        axb.xaxis.set_major_locator(matplotlib.dates.YearLocator(2))
+        axb.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%Y"))
+        axb.legend(fontsize=5.2, loc="upper right", ncol=2, frameon=True, framealpha=.85, handlelength=1.2)
+        axb.set_title("(c) forecast before each meeting", fontsize=8)
+    elif style == "calib":
+        idx3 = {"cut": 0, "hold": 1, "hike": 2}
+        pp = np.concatenate([P[i] for i in range(len(fd))])
+        oo = np.concatenate([[float(idx3[labels[dates.index(d)]] == k) for k in range(3)] for d in fd])
+        edges = np.linspace(0, 1, 6)
+        b = np.clip(np.digitize(pp, edges) - 1, 0, len(edges) - 2)
+        axb.plot([0, 1], [0, 1], ls="--", color="0.6", lw=.8)
+        for k in range(len(edges) - 1):
+            m = b == k
+            if m.sum():
+                axb.scatter(pp[m].mean(), oo[m].mean(), s=8 + 2.5 * m.sum(), color=RED, edgecolor="k", lw=.3, zorder=3)
+                axb.text(pp[m].mean() + .03, oo[m].mean() - .02, f"{int(m.sum())}", fontsize=5.5, va="top")
+        axb.set_xlim(0, 1); axb.set_ylim(0, 1)
+        axb.set_xlabel("forecast probability", fontsize=7); axb.set_ylabel("observed frequency", fontsize=7)
+        axb.set_title("(c) calibration of the forecast", fontsize=8)
+    else:
+        axb.stackplot(fx, P[:, 0], P[:, 1], P[:, 2], colors=[BLUE, "#CBCBCB", RED], step="mid",
+                      labels=["cut", "hold", "hike"])
+        for c, lev, mk in (("hike", 0.96, "^"), ("cut", 0.04, "v")):
+            dd = [np.datetime64(d) for d in fd if labels[dates.index(d)] == c]
+            axb.scatter(dd, [lev] * len(dd), marker=mk, s=8, color="k", zorder=3, lw=0)
+        axb.set_ylim(0, 1); axb.set_ylabel("probability", fontsize=7); axb.grid(False)
+        axb.set_title("(c) forecast before each meeting", fontsize=8)
+        axb.xaxis.set_major_locator(matplotlib.dates.YearLocator(2))
+        axb.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%Y"))
+        axb.legend(fontsize=5.5, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, frameon=False,
+                   handlelength=1.0, columnspacing=0.8)
+    axb.tick_params(labelsize=6)
 
     # (d) lead-lag: Kendall tau of each series with the fed-funds target level as the series is slid
     # forward. The PBI's profile vs two mechanical controls: raw CPI (in the personas' briefing, and a
@@ -406,7 +433,8 @@ def _plot(dates, idx, tgt, labels, accs, base, leadlag, chg_stat=None):
     axd.set_ylim(0, .98); axd.set_xticks(range(-2, 13, 2)); axd.tick_params(labelsize=6)
     axd.legend(fontsize=5.2, loc="lower right", handlelength=1.5, framealpha=.85)
 
-    fig.savefig(FIG / "fig_index.pdf", bbox_inches="tight"); plt.close(fig)
+    out = "fig_index.pdf" if os.environ.get("FIG4C", "stack") == "stack" else f"fig_index_{os.environ['FIG4C']}.pdf"
+    fig.savefig(FIG / out, bbox_inches="tight"); plt.close(fig)
 
 
 if __name__ == "__main__":

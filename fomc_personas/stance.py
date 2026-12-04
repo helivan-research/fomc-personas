@@ -3,7 +3,7 @@
 A member's stance is the projection of a member representation onto a fixed, model-independent
 dove->hawk axis built from canonical anchor statements. The same axis is held constant across the
 three representations (corpus / retrieved / generated), so only the representation varies. Validated
-by Kendall's tau-b against an external news-derived hawk->dove reputational ordering.
+by Kendall's tau-b against Reuters' dated hawk-dove grids (data/reuters_hawk_dove.json).
 """
 from __future__ import annotations
 
@@ -42,13 +42,16 @@ def meanpool_corpus(df) -> dict:
     return {m: np.vstack(g["embedding"].values).mean(0) for m, g in df.groupby("member")}
 
 
-def meanpool_retrieved(df, queries, k: int) -> dict:
-    """{member: mean over queries of the top-k retrieved chunk embeddings} (no generation)."""
+def meanpool_retrieved(df, queries, k: int, asof=None, beta: float | None = None) -> dict:
+    """{member: mean over queries of the top-k retrieved chunk embeddings} (no generation; retrieval as
+    in persona.rank)."""
+    from .persona import BETA, rank
+    beta = BETA if beta is None else beta
     qv = embed(list(queries))
     out = {}
     for m, g in df.groupby("member"):
         emb = np.vstack(g["embedding"].values)
-        out[m] = np.mean([emb[np.argsort(-(emb @ qv[i]))[:k]].mean(0)
+        out[m] = np.mean([emb[rank(g, qv[i], asof, beta)[:k]].mean(0)
                           for i in range(len(queries))], axis=0)
     return out
 

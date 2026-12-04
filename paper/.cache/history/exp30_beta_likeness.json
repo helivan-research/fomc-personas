@@ -1,0 +1,151 @@
+{
+ "betas": {
+  "0.0": {
+   "median": 0.3116666666666667,
+   "mean": 0.3445378151260504,
+   "per_run_median": [
+    0.3716666666666666,
+    0.3500000000000001,
+    0.28500000000000014
+   ],
+   "n_members": 17,
+   "per_member": {
+    "Alberto G. Musalem": 0.5033333333333333,
+    "Anna Paulson": 0.4476190476190475,
+    "Austan D. Goolsbee": 0.5282539682539682,
+    "Beth M. Hammack": 0.19833333333333325,
+    "Christopher J. Waller": 0.08333333333333333,
+    "Jeffrey R. Schmid": 0.4444444444444445,
+    "Jerome H. Powell": 0.5666666666666668,
+    "John C. Williams": 0.6023809523809526,
+    "Kevin M. Warsh": 0.36666666666666664,
+    "Lisa D. Cook": 0.2750000000000001,
+    "Lorie K. Logan": 0.3116666666666667,
+    "Mary C. Daly": 0.1777777777777778,
+    "Michael S. Barr": 0.19166666666666665,
+    "Michelle W. Bowman": 0.31,
+    "Philip N. Jefferson": 0.3416666666666666,
+    "Susan M. Collins": 0.22499999999999995,
+    "Thomas I. Barkin": 0.28333333333333327
+   }
+  },
+  "0.15": {
+   "median": 0.3333333333333333,
+   "mean": 0.3289122315592904,
+   "per_run_median": [
+    0.32499999999999996,
+    0.3616666666666668,
+    0.31166666666666676
+   ],
+   "n_members": 17,
+   "per_member": {
+    "Alberto G. Musalem": 0.3838888888888889,
+    "Anna Paulson": 0.4387301587301587,
+    "Austan D. Goolsbee": 0.6082539682539683,
+    "Beth M. Hammack": 0.18333333333333335,
+    "Christopher J. Waller": 0.20833333333333334,
+    "Jeffrey R. Schmid": 0.43500000000000005,
+    "Jerome H. Powell": 0.4583333333333333,
+    "John C. Williams": 0.5261904761904761,
+    "Kevin M. Warsh": 0.3333333333333333,
+    "Lisa D. Cook": 0.1333333333333334,
+    "Lorie K. Logan": 0.3544444444444445,
+    "Mary C. Daly": 0.11111111111111109,
+    "Michael S. Barr": 0.16666666666666666,
+    "Michelle W. Bowman": 0.28444444444444444,
+    "Philip N. Jefferson": 0.35777777777777775,
+    "Susan M. Collins": 0.3083333333333333,
+    "Thomas I. Barkin": 0.3
+   }
+  },
+  "0.45": {
+   "median": 0.31,
+   "mean": 0.28458916900093373,
+   "per_run_median": [
+    0.28833333333333355,
+    0.23499999999999988,
+    0.34333333333333327
+   ],
+   "n_members": 17,
+   "per_member": {
+    "Alberto G. Musalem": 0.46000000000000013,
+    "Anna Paulson": 0.373968253968254,
+    "Austan D. Goolsbee": 0.4774603174603174,
+    "Beth M. Hammack": 0.013888888888888914,
+    "Christopher J. Waller": 0.17500000000000004,
+    "Jeffrey R. Schmid": 0.39444444444444454,
+    "Jerome H. Powell": 0.38333333333333336,
+    "John C. Williams": 0.5404761904761906,
+    "Kevin M. Warsh": 0.36666666666666664,
+    "Lisa D. Cook": 0.15,
+    "Lorie K. Logan": 0.3072222222222223,
+    "Mary C. Daly": 0.0666666666666668,
+    "Michael S. Barr": 0.15000000000000005,
+    "Michelle W. Bowman": 0.11888888888888889,
+    "Philip N. Jefferson": 0.31,
+    "Susan M. Collins": 0.20000000000000004,
+    "Thomas I. Barkin": 0.3499999999999999
+   }
+  },
+  "1.5": {
+   "median": 0.26611111111111113,
+   "mean": 0.3162418300653595,
+   "per_run_median": [
+    0.31999999999999984,
+    0.30000000000000004,
+    0.32499999999999996
+   ],
+   "n_members": 17,
+   "per_member": {
+    "Alberto G. Musalem": 0.4788888888888889,
+    "Anna Paulson": 0.39111111111111113,
+    "Austan D. Goolsbee": 0.6419047619047619,
+    "Beth M. Hammack": 0.24333333333333332,
+    "Christopher J. Waller": 0.16666666666666666,
+    "Jeffrey R. Schmid": 0.3644444444444444,
+    "Jerome H. Powell": 0.4333333333333333,
+    "John C. Williams": 0.25476190476190474,
+    "Kevin M. Warsh": 0.375,
+    "Lisa D. Cook": 0.21666666666666665,
+    "Lorie K. Logan": 0.38555555555555565,
+    "Mary C. Daly": 0.17777777777777773,
+    "Michael S. Barr": 0.225,
+    "Michelle W. Bowman": 0.2055555555555555,
+    "Philip N. Jefferson": 0.26611111111111113,
+    "Susan M. Collins": 0.3,
+    "Thomas I. Barkin": 0.25
+   }
+  },
+  "inf": {
+   "median": 0.3833333333333333,
+   "mean": 0.3956349206349207,
+   "per_run_median": [
+    0.44999999999999996,
+    0.3500000000000001,
+    0.3500000000000001
+   ],
+   "n_members": 17,
+   "per_member": {
+    "Alberto G. Musalem": 0.5216666666666666,
+    "Anna Paulson": 0.40444444444444444,
+    "Austan D. Goolsbee": 0.620952380952381,
+    "Beth M. Hammack": 0.1227777777777778,
+    "Christopher J. Waller": 0.225,
+    "Jeffrey R. Schmid": 0.42111111111111094,
+    "Jerome H. Powell": 0.35833333333333334,
+    "John C. Williams": 0.5642857142857144,
+    "Kevin M. Warsh": 0.3416666666666666,
+    "Lisa D. Cook": 0.3833333333333333,
+    "Lorie K. Logan": 0.4238888888888888,
+    "Mary C. Daly": 0.3555555555555556,
+    "Michael S. Barr": 0.33333333333333326,
+    "Michelle W. Bowman": 0.2233333333333333,
+    "Philip N. Jefferson": 0.36777777777777776,
+    "Susan M. Collins": 0.425,
+    "Thomas I. Barkin": 0.6333333333333334
+   }
+  }
+ },
+ "floor": 0.19999999999999996,
+ "chosen": "1.5"
+}

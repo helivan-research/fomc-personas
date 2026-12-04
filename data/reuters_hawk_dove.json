@@ -1,0 +1,52 @@
+{
+ "source": "Reuters, \"Fed hawks and doves: What US central bankers are saying\" (Ann Saphir), recurring feature. Officials grouped Dove < Dovish < Centrist < Hawkish < Hawk from their public comments.",
+ "transcription": "Grids transcribed from syndicated copies; for versions whose text lists the grid row by row, columns were reconstructed from the printed per-category counts (every version's row lengths match its counts exactly).",
+ "scale": ["Dove", "Dovish", "Centrist", "Hawkish", "Hawk"],
+ "snapshots": [
+  {"date": "2025-06-25",
+   "url": "https://www.itiger.com/hans/news/2546022819",
+   "counts": {"Dove": 1, "Dovish": 3, "Centrist": 8, "Hawkish": 7, "Hawk": 0},
+   "labels": {
+    "Christopher J. Waller": "Dove",
+    "Michelle W. Bowman": "Dovish", "Lisa D. Cook": "Dovish", "Austan D. Goolsbee": "Dovish",
+    "Jerome H. Powell": "Centrist", "John C. Williams": "Centrist", "Philip N. Jefferson": "Centrist",
+    "Michael S. Barr": "Centrist", "Adriana D. Kugler": "Centrist", "Susan M. Collins": "Centrist",
+    "Patrick T. Harker": "Centrist", "Mary C. Daly": "Centrist",
+    "Jeffrey R. Schmid": "Hawkish", "Alberto G. Musalem": "Hawkish", "Neel Kashkari": "Hawkish",
+    "Beth M. Hammack": "Hawkish", "Lorie K. Logan": "Hawkish", "Raphael W. Bostic": "Hawkish",
+    "Thomas I. Barkin": "Hawkish"}},
+  {"date": "2026-01-22",
+   "url": "https://www.investing.com/news/economy-news/fed-hawks-and-doves-what-us-central-bankers-are-saying-4460712",
+   "counts": {"Dove": 3, "Dovish": 2, "Centrist": 5, "Hawkish": 6, "Hawk": 3},
+   "labels": {
+    "Christopher J. Waller": "Dove", "Stephen I. Miran": "Dove", "Michelle W. Bowman": "Dove",
+    "Anna Paulson": "Dovish", "Mary C. Daly": "Dovish",
+    "Jerome H. Powell": "Centrist", "John C. Williams": "Centrist", "Philip N. Jefferson": "Centrist",
+    "Lisa D. Cook": "Centrist", "Michael S. Barr": "Centrist",
+    "Neel Kashkari": "Hawkish", "Austan D. Goolsbee": "Hawkish", "Thomas I. Barkin": "Hawkish",
+    "Susan M. Collins": "Hawkish", "Raphael W. Bostic": "Hawkish", "Alberto G. Musalem": "Hawkish",
+    "Beth M. Hammack": "Hawk", "Lorie K. Logan": "Hawk", "Jeffrey R. Schmid": "Hawk"}},
+  {"date": "2026-03-03",
+   "url": "https://www.investing.com/news/economy-news/fed-hawks-and-doves-what-us-central-bankers-are-saying-4538954",
+   "counts": {"Dove": 3, "Dovish": 2, "Centrist": 4, "Hawkish": 6, "Hawk": 3},
+   "labels": {
+    "Christopher J. Waller": "Dove", "Stephen I. Miran": "Dove", "Michelle W. Bowman": "Dove",
+    "Anna Paulson": "Dovish", "Mary C. Daly": "Dovish",
+    "Jerome H. Powell": "Centrist", "John C. Williams": "Centrist", "Philip N. Jefferson": "Centrist",
+    "Michael S. Barr": "Centrist",
+    "Lisa D. Cook": "Hawkish", "Neel Kashkari": "Hawkish", "Austan D. Goolsbee": "Hawkish",
+    "Thomas I. Barkin": "Hawkish", "Susan M. Collins": "Hawkish", "Alberto G. Musalem": "Hawkish",
+    "Beth M. Hammack": "Hawk", "Lorie K. Logan": "Hawk", "Jeffrey R. Schmid": "Hawk"}},
+  {"date": "2026-04-21",
+   "url": "https://finance.yahoo.com/news/fed-hawks-doves-us-central-191743504.html",
+   "counts": {"Dove": 2, "Dovish": 1, "Centrist": 6, "Hawkish": 6, "Hawk": 3},
+   "labels": {
+    "Stephen I. Miran": "Dove", "Michelle W. Bowman": "Dove",
+    "Christopher J. Waller": "Dovish",
+    "Jerome H. Powell": "Centrist", "John C. Williams": "Centrist", "Philip N. Jefferson": "Centrist",
+    "Michael S. Barr": "Centrist", "Anna Paulson": "Centrist", "Mary C. Daly": "Centrist",
+    "Lisa D. Cook": "Hawkish", "Neel Kashkari": "Hawkish", "Austan D. Goolsbee": "Hawkish",
+    "Thomas I. Barkin": "Hawkish", "Susan M. Collins": "Hawkish", "Alberto G. Musalem": "Hawkish",
+    "Beth M. Hammack": "Hawk", "Lorie K. Logan": "Hawk", "Jeffrey R. Schmid": "Hawk"}}
+ ]
+}

@@ -1,0 +1,140 @@
+{
+ "snapshots": {
+  "2025-06-25": {
+   "n": 15,
+   "persona": 0.16682120232032635,
+   "corpus": -0.14457837534428283,
+   "retrieval": 0.12233554836823932,
+   "persona_runs": [
+    0.14457837534428283,
+    0.16682120232032635,
+    0.18906402929636987,
+    0.2335496832484569,
+    0.21130685627241338
+   ],
+   "members": [
+    "Alberto G. Musalem",
+    "Austan D. Goolsbee",
+    "Beth M. Hammack",
+    "Christopher J. Waller",
+    "Jerome H. Powell",
+    "John C. Williams",
+    "Lisa D. Cook",
+    "Lorie K. Logan",
+    "Mary C. Daly",
+    "Michael S. Barr",
+    "Michelle W. Bowman",
+    "Neel Kashkari",
+    "Philip N. Jefferson",
+    "Susan M. Collins",
+    "Thomas I. Barkin"
+   ]
+  },
+  "2026-01-22": {
+   "n": 17,
+   "persona": 0.5453104987166475,
+   "corpus": -0.008138962667412649,
+   "retrieval": 0.30114161869426803,
+   "persona_runs": [
+    0.5290325733818223,
+    0.5453104987166475,
+    0.5127546480469969,
+    0.5615884240514728,
+    0.5778663493862981
+   ],
+   "members": [
+    "Alberto G. Musalem",
+    "Anna Paulson",
+    "Austan D. Goolsbee",
+    "Beth M. Hammack",
+    "Christopher J. Waller",
+    "Jeffrey R. Schmid",
+    "Jerome H. Powell",
+    "John C. Williams",
+    "Lisa D. Cook",
+    "Lorie K. Logan",
+    "Mary C. Daly",
+    "Michael S. Barr",
+    "Michelle W. Bowman",
+    "Neel Kashkari",
+    "Philip N. Jefferson",
+    "Susan M. Collins",
+    "Thomas I. Barkin"
+   ]
+  },
+  "2026-03-03": {
+   "n": 17,
+   "persona": 0.4251454611090235,
+   "corpus": -0.09811049102515927,
+   "retrieval": 0.24527622756289819,
+   "persona_runs": [
+    0.4414972096132168,
+    0.4251454611090235,
+    0.4251454611090235,
+    0.4414972096132168,
+    0.37609021559644396
+   ],
+   "members": [
+    "Alberto G. Musalem",
+    "Anna Paulson",
+    "Austan D. Goolsbee",
+    "Beth M. Hammack",
+    "Christopher J. Waller",
+    "Jeffrey R. Schmid",
+    "Jerome H. Powell",
+    "John C. Williams",
+    "Lisa D. Cook",
+    "Lorie K. Logan",
+    "Mary C. Daly",
+    "Michael S. Barr",
+    "Michelle W. Bowman",
+    "Neel Kashkari",
+    "Philip N. Jefferson",
+    "Susan M. Collins",
+    "Thomas I. Barkin"
+   ]
+  },
+  "2026-04-21": {
+   "n": 17,
+   "persona": 0.22812647909129885,
+   "corpus": 0.02534738656569987,
+   "retrieval": 0.19432996367036567,
+   "persona_runs": [
+    0.261922994512232,
+    0.261922994512232,
+    0.17743170595989907,
+    0.24502473680176542,
+    0.2788212522226986
+   ],
+   "members": [
+    "Alberto G. Musalem",
+    "Anna Paulson",
+    "Austan D. Goolsbee",
+    "Beth M. Hammack",
+    "Christopher J. Waller",
+    "Jeffrey R. Schmid",
+    "Jerome H. Powell",
+    "John C. Williams",
+    "Lisa D. Cook",
+    "Lorie K. Logan",
+    "Mary C. Daly",
+    "Michael S. Barr",
+    "Michelle W. Bowman",
+    "Neel Kashkari",
+    "Philip N. Jefferson",
+    "Susan M. Collins",
+    "Thomas I. Barkin"
+   ]
+  }
+ },
+ "mean": {
+  "persona": 0.3413509103093241,
+  "corpus": -0.05637011061778872,
+  "retrieval": 0.21577083957394283
+ },
+ "reuters_agreement": {
+  "2025-06-25 vs 2026-01-22": 0.6629663121838063,
+  "2026-01-22 vs 2026-03-03": 0.9592858386473347,
+  "2026-03-03 vs 2026-04-21": 0.9582640969143777
+ }
+}

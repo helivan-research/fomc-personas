@@ -43,14 +43,16 @@ import timing_projection as TP             # noqa: E402
 import hawkdove_forecast as H              # noqa: E402
 import debias_ablation as D                # noqa: E402
 import question_pool as Q                  # noqa: E402
+import vote_battery as V                   # noqa: E402
 import simplify as S                       # noqa: E402
 
 OUT = PI.HIST / "exp26_hawkdove_cv.json"
+# answers at retrieval recency weight persona.BETA (1.5); the original run used 0 (stance) and 0.6
 SETS = {
-    "STANCE50": [D.BETA0, Q.POOL / "stance_new"],
-    "TIMING10": [D.DIRS["cut"], D.DIRS["hike"]],
-    "PAIRS50": [D.DIRS["cut"], D.DIRS["hike"], Q.POOL / "cut_new", Q.POOL / "hike_new"],
-    "NEUT25": [Q.POOL / "neutral"],
+    "STANCE50": [Q.BETA0, Q.POOL / f"stance_new_b{Q.B}"],
+    "TIMING10": [V.CUT_CACHE, V.HIKE_CACHE],
+    "PAIRS50": [V.CUT_CACHE, V.HIKE_CACHE, Q.POOL / f"cut_new_b{Q.B}", Q.POOL / f"hike_new_b{Q.B}"],
+    "NEUT25": [Q.POOL / f"neutral_b{Q.B}"],
 }
 SETS["RATE75"] = SETS["PAIRS50"] + SETS["NEUT25"]
 

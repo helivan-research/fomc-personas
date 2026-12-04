@@ -6,7 +6,7 @@ Run weekly by CI after the corpus refresh (and safe to run any time by hand):
   1. merge new FRED observations into the cached macro series;
   2. completed live meetings (macro.completed_live_meetings: date passed AND the target series
      already carries the outcome) missing from the hawk-dove caches are generated
-     (retrieval_cv/beta0.0_tau2.0_pit + figure_index_pit cond/noc/vote) -- the site's index chart;
+     (retrieval_cv/beta1.5_tau2.0_pit + figure_index_pit_b1.5 noc/vote) -- the site's index chart;
   3. the same meetings get the 25 neutral rate questions ("cut, hold, or hike?", recency retrieval)
      and their parses -- the inputs of the probabilistic forecast (paper/experiments/final_forecast.py);
   4. the NEXT scheduled meeting is forecast from this week's data: every persona answers the neutral
@@ -35,20 +35,22 @@ for p in (ROOT, ROOT / "paper", ROOT / "paper" / "experiments"):
     sys.path.insert(0, str(p))
 
 import fomc_personas as fp                 # noqa: E402
+from fomc_personas.persona import BETA as PBETA, TAU as PTAU   # noqa: E402
 from fomc_personas import macro            # noqa: E402
 import fig_index as F                      # noqa: E402
 import retrieval_cv as R                   # noqa: E402
 import vote_battery as V                   # noqa: E402
 import final_forecast as FF                # noqa: E402
 
-BETA_DIR = R.CACHE / "beta0.0_tau2.0_pit"
+V.BETA = FF.BETA                           # neutral-question retrieval uses the forecast's beta
+BETA_DIR = R.CACHE / f"beta{PBETA}_tau{PTAU}_pit"
 LIVE_DIR = ROOT / "paper" / ".cache" / "live_forecast"
 DIRECTIONS = ("hike", "cut")
 
 
 def _live_files(tag):
-    return (LIVE_DIR / f"neutral_resp_{tag}.json",
-            {k: LIVE_DIR / f"neutral_{k}_parse_{tag}.json" for k in DIRECTIONS})
+    return (LIVE_DIR / f"neutral_b{FF.BETA}_resp_{tag}.json",
+            {k: LIVE_DIR / f"neutral_b{FF.BETA}_{k}_parse_{tag}.json" for k in DIRECTIONS})
 
 
 def _emit(**flags) -> None:
@@ -126,7 +128,7 @@ def main() -> None:
 
         if missing_hd:
             u = fp.axis(fp.load_anchors())
-            R.index_series(df, dec, bios, u, 0.0, 2.0)          # -> beta0.0_tau2.0_pit (site chart)
+            R.index_series(df, dec, bios, u, PBETA, PTAU)   # -> BETA_DIR (site chart)
             F._index_series(df, dec, bios, u, condition=False)  # -> figure_index_pit resp_*_noc
             F._direct_vote(df, dec, bios)                       # -> figure_index_pit vote_*
 

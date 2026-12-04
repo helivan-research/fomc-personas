@@ -38,8 +38,8 @@ from probability_index import (CLS, CUTOFF, START, build, forecast,  # noqa: E40
                                hazard_prior, logloss, mom, rps, streaks, zwf,
                                history_context, with_history)
 
-FI = ROOT / "paper" / ".cache" / "figure_index_pit"
-BETA = ROOT / "paper" / ".cache" / "retrieval_cv" / "beta0.0_tau2.0_pit"
+FI = F.CACHE
+BETA = F.BETA_DIR
 
 
 def committee_proj(path, u):
@@ -162,8 +162,14 @@ def models():
         "static hazard+tilt":       with_history(y, scalar_f(noc), zlb)[0],
         "hawk-dove hazard+tilt":    with_history(y, scalar_f(xu), zlb)[0],
         "direct-vote (ablation)":   with_history(y, f_dv, zlb)[0],
-        "PBI-vote (ours)":          b["P"],
+        "hike/cut pairs (earlier)": b["P"],
     }
+    import final_forecast as FF                 # the published forecast and its two readings
+    ff = FF.build()
+    assert ff["dates"] == dates, "final_forecast and the table must score the same meetings"
+    MODELS["vote reading"] = ff["P_vote"]
+    MODELS["hawk-dove reading"] = ff["P_hd"]
+    MODELS["ours (average)"] = ff["P"]
     return dates, y, MODELS
 
 
@@ -175,14 +181,15 @@ def main():
     chg = np.concatenate([[False], y[1:] != y[:-1]])
     turns = np.array([d in ("2022-03-16", "2024-09-18", "2025-09-17", "2026-09-16") for d in dates])
 
-    print(f"\n{len(dates)} meetings ({dates[0]} .. {dates[-1]}); decision history from 2006; "
-          f"zero-lower-bound rule for every model; training cutoff {CUTOFF} "
-          f"({int(pre.sum())} meetings before, {int(post.sum())} after)")
-    hdr = (f"{'model':<24} {'LL full':>8} {'RPS full':>8} {'LL pre':>7} {'RPS pre':>7} "
+    scored = ~np.isnan(MODELS["ours (average)"][:, 0])
+    print(f"\n{int(scored.sum())} scored meetings ({dates[int(np.argmax(scored))]} .. {dates[-1]}); decision "
+          f"history from 2006; zero-lower-bound rule for every model; training cutoff {CUTOFF} "
+          f"({int((scored & pre).sum())} scored before, {int((scored & post).sum())} after)")
+    hdr = (f"{'model':<26} {'LL full':>8} {'RPS full':>8} {'LL pre':>7} {'RPS pre':>7} "
            f"{'LL post':>7} {'RPS post':>8} {'RPS@chg':>8} {'RPS@turn':>8}")
     print(hdr)
     for name, P in MODELS.items():
-        print(f"{name:<24} {logloss(P, y, full):>8.3f} {rps(P, y, full):>8.3f} {logloss(P, y, pre):>7.3f} "
+        print(f"{name:<26} {logloss(P, y, full):>8.3f} {rps(P, y, full):>8.3f} {logloss(P, y, pre):>7.3f} "
               f"{rps(P, y, pre):>7.3f} {logloss(P, y, post):>7.3f} {rps(P, y, post):>8.3f} "
               f"{rps(P, y, full & chg):>8.3f} {rps(P, y, turns):>8.3f}")
 

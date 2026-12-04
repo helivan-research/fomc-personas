@@ -79,19 +79,19 @@
  {
   "meeting": "2026-12-09",
   "asof": "2026-12-04",
-  "p_cut": 0.0853,
-  "p_hold": 0.5735,
-  "p_hike": 0.3413,
+  "p_cut": 0.0528,
+  "p_hold": 0.4721,
+  "p_hike": 0.4751,
   "components": {
    "vote": {
-    "p_cut": 0.0693,
-    "p_hold": 0.4806,
-    "p_hike": 0.4501
+    "p_cut": 0.0362,
+    "p_hold": 0.3154,
+    "p_hike": 0.6484
    },
    "hawkdove": {
-    "p_cut": 0.1012,
-    "p_hold": 0.6663,
-    "p_hike": 0.2324
+    "p_cut": 0.0694,
+    "p_hold": 0.6288,
+    "p_hike": 0.3018
    }
   },
   "method": "neutral",

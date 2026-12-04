@@ -1,7 +1,9 @@
 """Personas: retrieval over a member's chunks + bio-grounded generation.
 
 A persona is the base model (`gpt-4o-mini`) conditioned on a member-specific biography (system prompt)
-with top-k retrieval from that member's chunks. `respond()` elicits short, stance-forward answers to a
+with top-k retrieval from that member's chunks, ranked by z(relevance) + BETA * z(recency), recency =
+exp(-age / TAU yrs) with age measured from the as-of date (BETA = 1.5: chosen by likeness and confirmed by
+stance recovery, paper experiments 30-32). `respond()` elicits short, stance-forward answers to a
 query battery — optionally prepended with an as-of-date market briefing for the rate-action index.
 """
 from __future__ import annotations
@@ -12,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 GEN_MODEL = "gpt-4o-mini"
+BETA, TAU = 1.5, 2.0                       # retrieval recency weight and decay (years)
 _client = None
 
 
@@ -43,13 +46,28 @@ def _client_for(model: str):
 
 # --- retrieval ---------------------------------------------------------------
 
-def retrieve(member_df, q_emb, k: int = 3):
-    """Top-k chunk `text`s for one query, ranked by cosine to the member's chunk embeddings.
-    `member_df` must carry an `embedding` column (load_chunks(embeddings=...))."""
+def _z(x):
+    s = x.std()
+    return (x - x.mean()) / s if s > 1e-12 else x * 0.0
+
+
+def rank(member_df, q_emb, asof=None, beta: float = BETA, tau: float = TAU):
+    """Chunk indices of `member_df` ordered by z(relevance) + beta * z(exp(-age / tau)); age in years
+    from `asof` (default: today). beta = 0 is pure cosine relevance. Needs an `embedding` column."""
     emb = np.vstack(member_df["embedding"].values)
-    q = np.asarray(q_emb, dtype=np.float32).ravel()
-    top = np.argsort(-(emb @ q))[:k]
-    return member_df["text"].values[top].tolist()
+    score = emb @ np.asarray(q_emb, dtype=np.float32).ravel()
+    if beta:
+        import pandas as pd
+        t = pd.Timestamp(asof) if asof is not None else pd.Timestamp.today()
+        age = (t - pd.to_datetime(member_df["postedAt"], errors="coerce")).dt.days.values / 365.25
+        rec = np.exp(-np.maximum(np.nan_to_num(age, nan=99.0), 0.0) / tau)
+        score = _z(score) + beta * _z(rec)
+    return np.argsort(-score)
+
+
+def retrieve(member_df, q_emb, k: int = 3, asof=None, beta: float = BETA):
+    """Top-k chunk `text`s for one query (see `rank`)."""
+    return member_df["text"].values[rank(member_df, q_emb, asof, beta)[:k]].tolist()
 
 
 # --- generation --------------------------------------------------------------
@@ -115,13 +133,14 @@ def generate(messages, model: str = GEN_MODEL, max_tokens: int = 90, workers: in
 
 
 def respond(df, members, queries, bios, k: int = 3, briefing: str | None = None,
-            model: str = GEN_MODEL, prompt_fn=None):
+            model: str = GEN_MODEL, prompt_fn=None, asof=None, beta: float = BETA):
     """Elicit each member's answers to `queries` (a list of question strings).
 
     Returns {member: [response per query]}. `df` must have an `embedding` column; `bios` is
     {member: biography}; `briefing` (optional) is the as-of-date macro string passed to `prompt_fn`.
     `prompt_fn(question, retrieved, briefing) -> str` defaults to the stance prompt; the index figure
-    passes `index_prompt` to reproduce the paper's PBI wording.
+    passes `index_prompt` to reproduce the paper's PBI wording. `asof` dates the recency weight
+    (default: today); pass the corpus cut-off date for point-in-time runs.
     """
     from .embeddings import embed
     prompt_fn = prompt_fn or _user_prompt
@@ -133,7 +152,7 @@ def respond(df, members, queries, bios, k: int = 3, briefing: str | None = None,
             continue
         sys = system_prompt(m, bios.get(m, ""))
         for qi, q in enumerate(queries):
-            retrieved = retrieve(mdf, q_emb[qi], k)
+            retrieved = retrieve(mdf, q_emb[qi], k, asof, beta)
             metas.append((m, qi))
             messages.append([{"role": "system", "content": sys},
                              {"role": "user", "content": prompt_fn(q, retrieved, briefing)}])

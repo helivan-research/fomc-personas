@@ -39,7 +39,7 @@ except ImportError:
 
 from fomc_personas import macro          # noqa: E402
 
-PARSE_CACHE = ROOT / "paper" / ".cache" / "vote_parse"
+PARSE_CACHE = ROOT / "paper" / ".cache" / "vote_parse_b1.5"   # = vote_battery.PARSE_CACHE
 CLS = [-1, 0, 1]                          # cut < hold < hike (ordered)
 START = 16                                # first forecasted meeting index (matches the paper)
 LAMBDA_GRID = (0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0)

@@ -31,7 +31,7 @@ import fomc_personas as fp                 # noqa: E402
 from fomc_personas import macro            # noqa: E402
 import probability_index as PI            # noqa: E402
 
-BETA = ROOT / "paper" / ".cache" / "retrieval_cv" / "beta0.0_tau2.0_pit"
+BETA = ROOT / "paper" / ".cache" / "retrieval_cv" / "beta1.5_tau2.0_pit"   # = fig_index.BETA_DIR
 SHIFTS = np.arange(-2, 13)
 B, MEAN_BLOCK, SEED = 2000, 6, 7
 

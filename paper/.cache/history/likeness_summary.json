@@ -1,0 +1,19 @@
+{
+ "n_members": 18,
+ "recall_k0_mean": 0.12962962962962962,
+ "recall_k0_below_chance": 6,
+ "recall_k3_mean": 0.7462962962962963,
+ "recall_k3_min": 0.4666666666666667,
+ "recall_k3_min_member": "Kevin M. Warsh",
+ "recall_k3_max": 0.9333333333333333,
+ "recall_k3_max_member": "Anna Paulson",
+ "det_k0_median": 0.55,
+ "det_k3_median": 0.3416666666666667,
+ "floor": 0.07500000000000007,
+ "id_vs_det_tau": 0.36067777113618443,
+ "id_vs_det_p": 0.04268227079107298,
+ "id_vs_size_tau": -0.2771852540575692,
+ "id_vs_size_p": 0.11740300341871886,
+ "det_vs_size_tau": -0.05921180774862518,
+ "det_vs_size_p": 0.7328104096282637
+}

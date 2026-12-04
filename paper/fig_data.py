@@ -32,7 +32,10 @@ def main():
     by_id = df["member"].map(member_id).value_counts()
     years = pd.to_datetime(df["postedAt"], errors="coerce", utc=True).dt.year.dropna()
     years = Counter(int(y) for y in years if 2006 <= y <= pd.Timestamp.today().year)
-    themes = df["theme"].value_counts()
+    # fixed theme order and colors (as in the published AAAI-27 version), not frequency order
+    THEME_ORDER = ["Inflation & prices", "Employment & labor", "Rates & policy", "Financial stability",
+                   "Growth & outlook", "Other"]
+    themes = df["theme"].value_counts().reindex(THEME_ORDER).fillna(0)
 
     fig, ax = plt.subplots(2, 2, figsize=(3.4, 2.95))
 
@@ -56,7 +59,7 @@ def main():
 
     short = [t.split(" ")[0].rstrip("&") for t in themes.index]
     ax[1, 1].pie(themes.values, labels=short, autopct="%1.0f%%", labeldistance=1.12,
-                 pctdistance=0.62, textprops={"fontsize": 5.5}, colors=plt.cm.tab20.colors, radius=1.0)
+                 pctdistance=0.62, textprops={"fontsize": 5.5}, colors=plt.cm.tab20.colors[:len(THEME_ORDER)], radius=1.0)
     ax[1, 1].set_title("(d) by topic", fontsize=8)
 
     fig.tight_layout()
