@@ -7,16 +7,17 @@ Run weekly by CI after the corpus refresh (and safe to run any time by hand):
   2. completed live meetings (macro.completed_live_meetings: date passed AND the target series
      already carries the outcome) missing from the hawk-dove caches are generated
      (retrieval_cv/beta0.0_tau2.0_pit + figure_index_pit cond/noc/vote) -- the site's index chart;
-  3. the same meetings get the hike/cut vote batteries (recency retrieval) and their parses --
-     the inputs of the probabilistic forecast (paper/experiments/probability_index.py);
-  4. the NEXT scheduled meeting is forecast from this week's data: every persona answers both
-     batteries with the corpus and briefing as of today; the vote shares tilt the decision-history
-     hazard prior into P(cut) / P(hold) / P(hike). Written with the walk-forward history to
-     paper/.cache/live_forecast/forecast.json;
+  3. the same meetings get the 25 neutral rate questions ("cut, hold, or hike?", recency retrieval)
+     and their parses -- the inputs of the probabilistic forecast (paper/experiments/final_forecast.py);
+  4. the NEXT scheduled meeting is forecast from this week's data: every persona answers the neutral
+     questions with the corpus and briefing as of today; two readings of those answers (the stated
+     decision, and the hawk-dove projection relative to the rate) each tilt the decision-history
+     hazard prior, and the published P(cut) / P(hold) / P(hike) is their average. Written with the
+     walk-forward history to paper/.cache/live_forecast/forecast.json;
   5. outputs for the workflow: new_meetings=true|false and changed=true|false (new meeting OR a
      new weekly forecast), so CI knows whether to commit caches and re-publish the site data.
 
-Everything cached is skipped, so a quiet week costs one battery run (~350 short generations).
+Everything cached is skipped, so a quiet week costs one battery run (~475 short generations).
 The paper's frozen FOMC_MEETINGS list and its published caches are never modified, only extended.
 """
 import datetime as _dt
@@ -36,12 +37,16 @@ from fomc_personas import macro            # noqa: E402
 import fig_index as F                      # noqa: E402
 import retrieval_cv as R                   # noqa: E402
 import vote_battery as V                   # noqa: E402
-import probability_index as PI             # noqa: E402
-from cut_battery import CUT_BATTERY        # noqa: E402
+import final_forecast as FF                # noqa: E402
 
 BETA_DIR = R.CACHE / "beta0.0_tau2.0_pit"
 LIVE_DIR = ROOT / "paper" / ".cache" / "live_forecast"
-BATTERIES = {"cut": (CUT_BATTERY, V.CUT_CACHE), "hike": (V.HIKE_BATTERY, V.HIKE_CACHE)}
+DIRECTIONS = ("hike", "cut")
+
+
+def _live_files(tag):
+    return (LIVE_DIR / f"neutral_resp_{tag}.json",
+            {k: LIVE_DIR / f"neutral_{k}_parse_{tag}.json" for k in DIRECTIONS})
 
 
 def _emit(**flags) -> None:
@@ -86,15 +91,14 @@ def main() -> None:
         return sorted(miss)
 
     def _missing_votes():
-        return sorted({d for d in scope for direction in ("cut", "hike")
-                       if not (V.PARSE_CACHE / f"{direction}_{d}.json").exists()})
+        return sorted({d for d in scope for f in [FF.backtest_files(d)[0], *FF.backtest_files(d)[1].values()]
+                       if not f.exists()})
 
     nxt = next_meeting(live, today)
     fc_tag = f"{nxt}_asof_{today}" if nxt else None
-    need_forecast = bool(nxt) and not all(
-        (LIVE_DIR / f"{direction}_parse_{fc_tag}.json").exists() for direction in ("cut", "hike"))
+    need_forecast = bool(nxt) and not all(f.exists() for f in _live_files(fc_tag)[1].values())
     missing_hd, missing_votes = _missing_hawkdove(), _missing_votes()
-    print("missing hawk-dove:", missing_hd, " missing vote batteries:", missing_votes,
+    print("missing hawk-dove:", missing_hd, " missing neutral questions:", missing_votes,
           " next meeting:", nxt, " forecast needed:", need_forecast)
 
     macro.FOMC_MEETINGS = list(macro.FOMC_MEETINGS) + live
@@ -110,18 +114,18 @@ def main() -> None:
             F._direct_vote(df, dec, bios)                       # -> figure_index_pit vote_*
 
         for d in missing_votes:                                 # backtest-identical (asof = meeting)
-            for direction, (battery, cdir) in BATTERIES.items():
-                rp = cdir / f"resp_{d}.json"
-                V.generate_battery_at(df, bios, series, battery, d, rp)
-                V.parse_file(direction, rp, V.PARSE_CACHE / f"{direction}_{d}.json")
-            print(f"  vote batteries: {d}")
+            rp, pp = FF.backtest_files(d)
+            V.generate_battery_at(df, bios, series, FF.QUESTIONS, d, rp)
+            for direction in DIRECTIONS:
+                V.parse_file(direction, rp, pp[direction])
+            print(f"  neutral questions: {d}")
 
         if need_forecast:                                       # live: corpus + briefing as of today
-            for direction, (battery, _) in BATTERIES.items():
-                rp = LIVE_DIR / f"{direction}_resp_{fc_tag}.json"
-                V.generate_battery_at(df, bios, series, battery, nxt, rp, asof=today)
-                V.parse_file(direction, rp, LIVE_DIR / f"{direction}_parse_{fc_tag}.json")
-            print(f"  live forecast batteries: {fc_tag}")
+            rp, pp = _live_files(fc_tag)
+            V.generate_battery_at(df, bios, series, FF.QUESTIONS, nxt, rp, asof=today)
+            for direction in DIRECTIONS:
+                V.parse_file(direction, rp, pp[direction])
+            print(f"  live forecast questions: {fc_tag}")
 
     still = [d for d in _missing_hawkdove() + _missing_votes()]
     if still:
@@ -129,21 +133,24 @@ def main() -> None:
 
     wrote_forecast = False
     if nxt:
-        pending = PI.member_support({direction: LIVE_DIR / f"{direction}_parse_{fc_tag}.json"
-                                     for direction in ("cut", "hike")})
-        b = PI.build_with_pending(nxt, pending)
+        rp, pp = _live_files(fc_tag)
+        b = FF.build({"date": nxt, "resp": rp, "parse": pp})
         P, dates = b["P"], b["dates"]
+        pending = b["support"][nxt]
+        r4 = lambda v: round(float(v), 4)
         hist = [{"date": d, "label": b["dec"][d]["label"],
-                 "p_cut": round(float(P[i, 0]), 4), "p_hold": round(float(P[i, 1]), 4),
-                 "p_hike": round(float(P[i, 2]), 4)}
+                 "p_cut": r4(P[i, 0]), "p_hold": r4(P[i, 1]), "p_hike": r4(P[i, 2])}
                 for i, d in enumerate(dates[:-1]) if d >= "2022" and not np.isnan(P[i, 0])]
         out = {
             "meeting": nxt, "asof": today,
-            "p_cut": round(float(P[-1, 0]), 4), "p_hold": round(float(P[-1, 1]), 4),
-            "p_hike": round(float(P[-1, 2]), 4),
-            "s_hike": round(float(np.nanmean([v[0] for v in pending.values()])), 4),
-            "s_cut": round(float(np.nanmean([v[1] for v in pending.values()])), 4),
-            "n_members": len(pending), "last_decision": dates[-2], "history": hist,
+            "p_cut": r4(P[-1, 0]), "p_hold": r4(P[-1, 1]), "p_hike": r4(P[-1, 2]),
+            "components": {name: {"p_cut": r4(b[key][-1, 0]), "p_hold": r4(b[key][-1, 1]),
+                                  "p_hike": r4(b[key][-1, 2])}
+                           for name, key in (("vote", "P_vote"), ("hawkdove", "P_hd"))},
+            "s_hike": r4(np.mean([v[0] for v in pending.values()])),
+            "s_cut": r4(np.mean([v[1] for v in pending.values()])),
+            "n_members": len(pending), "n_questions": len(FF.QUESTIONS),
+            "last_decision": dates[-2], "history": hist,
         }
         LIVE_DIR.mkdir(parents=True, exist_ok=True)
         fpath = LIVE_DIR / "forecast.json"

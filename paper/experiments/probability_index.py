@@ -47,6 +47,7 @@ PRIOR_HIKE, PRIOR_CUT, MIN_HIST = 0.5, 0.15, 3
 
 
 HISTORY_FROM = 2006      # decision history prepended to the hazard prior (experiment 13 / Phase 0)
+CUTOFF = "2023-10-01"    # gpt-4o-mini knowledge cutoff: the reported pre/post-training-cutoff split
 ZLB_CEILING = 0.25       # no cut when the target ceiling is at/below this (zero lower bound)
 HIST = ROOT / "paper" / ".cache" / "history"
 

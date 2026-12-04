@@ -3,7 +3,7 @@
 Scores walk-forward forecasts of the FOMC decision (cut/hold/hike) with RPS (ordered classes)
 and log-loss over 2022-25, plus:
   - RPS at decision changes and at cycle turns (2022-03-16, 2024-09-18, 2025-09-17);
-  - stratification by gpt-4o-mini's late-2023 training cutoff (2022-23 vs 2024-25), the
+  - stratification by gpt-4o-mini's training cutoff (probability_index.CUTOFF, 2023-10-01), the
     reviewers' contamination check.
 
 Fairness protocol: feature-based baselines get a walk-forward multinomial logit on their own
@@ -34,7 +34,7 @@ except ImportError:
 import fomc_personas as fp                                     # noqa: E402
 from fomc_personas import macro                                # noqa: E402
 import fig_index as F                                          # noqa: E402
-from probability_index import (CLS, START, build, forecast,    # noqa: E402
+from probability_index import (CLS, CUTOFF, START, build, forecast,  # noqa: E402
                                hazard_prior, logloss, mom, rps, streaks, zwf,
                                history_context, with_history)
 
@@ -112,7 +112,8 @@ def _on_history(fn, y, zlb):
     return _zero_cut_where(fn(y_full, start=off + START), z_full)[off:]
 
 
-def main():
+def models():
+    """Every Table-1 forecast over the full record: (dates, y, {name: P[n, 3]})."""
     macro.FOMC_MEETINGS = list(macro.FOMC_MEETINGS) + macro.completed_live_meetings()   # full record
     b = build()
     zlb = b["zlb"]
@@ -163,22 +164,27 @@ def main():
         "direct-vote (ablation)":   with_history(y, f_dv, zlb)[0],
         "PBI-vote (ours)":          b["P"],
     }
+    return dates, y, MODELS
+
+
+def main():
+    dates, y, MODELS = models()
     full = np.array([d >= "2019" for d in dates])
-    m22 = np.array(["2022" <= d < "2026" for d in dates])
-    y26 = np.array([d >= "2026" for d in dates])
-    post = np.array([d >= "2024" for d in dates])          # after gpt-4o-mini's late-2023 cutoff
+    pre = full & np.array([d < CUTOFF for d in dates])     # before gpt-4o-mini's training cutoff
+    post = np.array([d >= CUTOFF for d in dates])          # after it: contamination-proof
     chg = np.concatenate([[False], y[1:] != y[:-1]])
     turns = np.array([d in ("2022-03-16", "2024-09-18", "2025-09-17", "2026-09-16") for d in dates])
 
     print(f"\n{len(dates)} meetings ({dates[0]} .. {dates[-1]}); decision history from 2006; "
-          f"zero-lower-bound rule for every model")
-    hdr = (f"{'model':<24} {'LL full':>8} {'RPS full':>8} {'LL 22-25':>8} {'RPS 22-25':>9} "
-           f"{'LL 2026':>8} {'RPS@chg':>8} {'RPS@turn':>8} {'RPS post-cut':>12}")
+          f"zero-lower-bound rule for every model; training cutoff {CUTOFF} "
+          f"({int(pre.sum())} meetings before, {int(post.sum())} after)")
+    hdr = (f"{'model':<24} {'LL full':>8} {'RPS full':>8} {'LL pre':>7} {'RPS pre':>7} "
+           f"{'LL post':>7} {'RPS post':>8} {'RPS@chg':>8} {'RPS@turn':>8}")
     print(hdr)
     for name, P in MODELS.items():
-        print(f"{name:<24} {logloss(P, y, full):>8.3f} {rps(P, y, full):>8.3f} {logloss(P, y, m22):>8.3f} "
-              f"{rps(P, y, m22):>9.3f} {logloss(P, y, y26):>8.3f} {rps(P, y, full & chg):>8.3f} "
-              f"{rps(P, y, turns):>8.3f} {rps(P, y, post):>12.3f}")
+        print(f"{name:<24} {logloss(P, y, full):>8.3f} {rps(P, y, full):>8.3f} {logloss(P, y, pre):>7.3f} "
+              f"{rps(P, y, pre):>7.3f} {logloss(P, y, post):>7.3f} {rps(P, y, post):>8.3f} "
+              f"{rps(P, y, full & chg):>8.3f} {rps(P, y, turns):>8.3f}")
 
 
 if __name__ == "__main__":

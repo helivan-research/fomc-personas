@@ -29,7 +29,7 @@ if len(sys.argv) > 1:
     SETTINGS = [(float(b), 2.0) for b in sys.argv[1:]] + [(0.0, 2.0)]   # always include beta=0 anchor
 else:
     SETTINGS = [(0.0, 2.0), (0.3, 2.0), (0.6, 2.0), (0.6, 4.0), (1.2, 2.0)]
-CUTOFF = "2023-10-01"                             # gpt-4o-mini knowledge cutoff
+from probability_index import CUTOFF             # noqa: E402  gpt-4o-mini knowledge cutoff
 
 
 def metrics(out, dates_all):
