@@ -13,7 +13,9 @@ Run weekly by CI after the corpus refresh (and safe to run any time by hand):
      questions with the corpus and briefing as of today; two readings of those answers (the stated
      decision, and the hawk-dove projection relative to the rate) each tilt the decision-history
      hazard prior, and the published P(cut) / P(hold) / P(hike) is their average. Written with the
-     walk-forward history to paper/.cache/live_forecast/forecast.json;
+     walk-forward history to paper/.cache/live_forecast/forecast.json, and upserted (keyed by meeting
+     and as-of date) into paper/.cache/live_forecast/archive.json -- every estimate ever published,
+     with the realized decision filled in once a meeting has happened;
   5. outputs for the workflow: new_meetings=true|false and changed=true|false (new meeting OR a
      new weekly forecast), so CI knows whether to commit caches and re-publish the site data.
 
@@ -57,6 +59,21 @@ def _emit(**flags) -> None:
         if out:
             with open(out, "a") as f:
                 f.write(line + "\n")
+
+
+def _archive(out, dec):
+    """Upsert this week's estimate into the published-estimate archive and fill in realized decisions.
+    Entries written by earlier methods are kept as published (their "method" says which)."""
+    apath = LIVE_DIR / "archive.json"
+    arch = json.loads(apath.read_text()) if apath.exists() else []
+    entry = {k: out[k] for k in ("meeting", "asof", "p_cut", "p_hold", "p_hike", "components")}
+    entry.update(method="neutral", published=_dt.date.today().isoformat())
+    arch = [e for e in arch if (e["meeting"], e["asof"]) != (out["meeting"], out["asof"])] + [entry]
+    for e in arch:
+        label = (dec.get(e["meeting"]) or {}).get("label")
+        if label in ("cut", "hold", "hike"):
+            e["outcome"] = label
+    apath.write_text(json.dumps(sorted(arch, key=lambda e: (e["asof"], e["meeting"])), indent=1))
 
 
 def next_meeting(completed, today):
@@ -157,6 +174,7 @@ def main() -> None:
         prev = json.loads(fpath.read_text()) if fpath.exists() else {}
         wrote_forecast = {k: prev.get(k) for k in out} != out
         fpath.write_text(json.dumps(out, indent=1))
+        _archive(out, b["dec"])
         print(f"forecast {nxt} (as of {today}): P(cut)={out['p_cut']:.2f} "
               f"P(hold)={out['p_hold']:.2f} P(hike)={out['p_hike']:.2f}  [{len(pending)} members]")
 

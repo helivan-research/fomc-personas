@@ -1,0 +1,100 @@
+[
+ {
+  "meeting": "2026-10-28",
+  "asof": "2026-10-10",
+  "p_cut": 0.0414,
+  "p_hold": 0.5221,
+  "p_hike": 0.4365,
+  "method": "hikecut",
+  "published": "2026-10-10",
+  "outcome": "hold"
+ },
+ {
+  "meeting": "2026-10-28",
+  "asof": "2026-10-12",
+  "p_cut": 0.0368,
+  "p_hold": 0.5662,
+  "p_hike": 0.3971,
+  "method": "hikecut",
+  "published": "2026-10-12",
+  "outcome": "hold"
+ },
+ {
+  "meeting": "2026-10-28",
+  "asof": "2026-10-19",
+  "p_cut": 0.0399,
+  "p_hold": 0.6076,
+  "p_hike": 0.3525,
+  "method": "hikecut",
+  "published": "2026-10-19",
+  "outcome": "hold"
+ },
+ {
+  "meeting": "2026-10-28",
+  "asof": "2026-10-26",
+  "p_cut": 0.0362,
+  "p_hold": 0.6004,
+  "p_hike": 0.3634,
+  "method": "hikecut",
+  "published": "2026-10-26",
+  "outcome": "hold"
+ },
+ {
+  "meeting": "2026-10-28",
+  "asof": "2026-10-27",
+  "p_cut": 0.0364,
+  "p_hold": 0.6035,
+  "p_hike": 0.3601,
+  "method": "hikecut",
+  "published": "2026-10-27",
+  "outcome": "hold"
+ },
+ {
+  "meeting": "2026-12-09",
+  "asof": "2026-11-02",
+  "p_cut": 0.1066,
+  "p_hold": 0.5743,
+  "p_hike": 0.3191,
+  "method": "hikecut",
+  "published": "2026-11-02"
+ },
+ {
+  "meeting": "2026-12-09",
+  "asof": "2026-11-09",
+  "p_cut": 0.1091,
+  "p_hold": 0.5939,
+  "p_hike": 0.297,
+  "method": "hikecut",
+  "published": "2026-11-09"
+ },
+ {
+  "meeting": "2026-12-09",
+  "asof": "2026-12-02",
+  "p_cut": 0.0974,
+  "p_hold": 0.547,
+  "p_hike": 0.3555,
+  "method": "hikecut",
+  "published": "2026-12-03"
+ },
+ {
+  "meeting": "2026-12-09",
+  "asof": "2026-12-04",
+  "p_cut": 0.0853,
+  "p_hold": 0.5735,
+  "p_hike": 0.3413,
+  "components": {
+   "vote": {
+    "p_cut": 0.0693,
+    "p_hold": 0.4806,
+    "p_hike": 0.4501
+   },
+   "hawkdove": {
+    "p_cut": 0.1012,
+    "p_hold": 0.6663,
+    "p_hike": 0.2324
+   }
+  },
+  "method": "neutral",
+  "published": "2026-12-04"
+ }
+]
