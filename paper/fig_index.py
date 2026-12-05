@@ -1,8 +1,8 @@
 """Figure 4 — the persona-based rate-action index (PBI).
 
 (a) PBI vs the fed funds target, 2018 through the last completed meeting; (b) PBI by realized
-decision (2022-26); (c) the published forecast (paper/experiments/final_forecast.py): P(cut) / P(hold)
-/ P(hike) for each meeting, made before it, with realized hikes and cuts marked; (d) lead-lag --
+decision (2022-26); (c) calibration of the published forecast (paper/experiments/final_forecast.py),
+its one-vs-rest forecasts pooled into 10 bins (paper/experiments/calibration.py); (d) lead-lag --
 Kendall tau of the PBI with the target LEVEL as the index is slid forward over the paper window
 (2018-2025), against two mechanical controls (raw CPI; the no-briefing static index).
 
@@ -335,7 +335,7 @@ def _plot(dates, idx, tgt, labels, fc, leadlag):
     x = [np.datetime64(d) for d in dates]
     fig = plt.figure(figsize=(7.4, 4.45))
     gs = fig.add_gridspec(2, 3, height_ratios=[1.0, 1.02], width_ratios=[1.0, 1.28, 1.02],
-                          hspace=0.55, wspace=0.42)
+                          hspace=0.4, wspace=0.42)
 
     ax = fig.add_subplot(gs[0, :])
     ax.axhline(0, color="k", lw=.6, alpha=.4)
@@ -366,49 +366,26 @@ def _plot(dates, idx, tgt, labels, fc, leadlag):
     axc.tick_params(labelsize=6)
 
     axb = fig.add_subplot(gs[1, 1])
+    # (c) calibration (experiments/calibration.py): the 3 one-vs-rest forecasts of each meeting pooled
+    # into equal-width bins; grey bars are the 5-95% range of each bin's observed frequency when outcomes
+    # are drawn from the forecast itself; p is the Spiegelhalter test under the same draws.
+    import calibration as C
     fd = sorted(fc)
-    fx = [np.datetime64(d) for d in fd]
     P = np.array([fc[d] for d in fd])
-    style = os.environ.get("FIG4C", "stack")          # panel (c) display variant (preview)
-    if style == "lines":
-        axb.plot(fx, P[:, 2], "-", color=RED, lw=1.2, label="P(hike)")
-        axb.plot(fx, P[:, 0], "-", color=BLUE, lw=1.2, label="P(cut)")
-        for c, col, mk in (("hike", RED, "^"), ("cut", BLUE, "v")):
-            dd = [(np.datetime64(d), fc[d][2 if c == "hike" else 0]) for d in fd if labels[dates.index(d)] == c]
-            axb.scatter([a for a, _ in dd], [b for _, b in dd], marker=mk, s=14, color=col, edgecolor="k",
-                        lw=.3, zorder=3, label=f"actual {c}")
-        axb.set_ylim(0, 1); axb.set_ylabel("forecast probability", fontsize=7)
-        axb.xaxis.set_major_locator(matplotlib.dates.YearLocator(2))
-        axb.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%Y"))
-        axb.legend(fontsize=5.2, loc="upper right", ncol=2, frameon=True, framealpha=.85, handlelength=1.2)
-        axb.set_title("(c) forecast before each meeting", fontsize=8)
-    elif style == "calib":
-        idx3 = {"cut": 0, "hold": 1, "hike": 2}
-        pp = np.concatenate([P[i] for i in range(len(fd))])
-        oo = np.concatenate([[float(idx3[labels[dates.index(d)]] == k) for k in range(3)] for d in fd])
-        edges = np.linspace(0, 1, 6)
-        b = np.clip(np.digitize(pp, edges) - 1, 0, len(edges) - 2)
-        axb.plot([0, 1], [0, 1], ls="--", color="0.6", lw=.8)
-        for k in range(len(edges) - 1):
-            m = b == k
-            if m.sum():
-                axb.scatter(pp[m].mean(), oo[m].mean(), s=8 + 2.5 * m.sum(), color=RED, edgecolor="k", lw=.3, zorder=3)
-                axb.text(pp[m].mean() + .03, oo[m].mean() - .02, f"{int(m.sum())}", fontsize=5.5, va="top")
-        axb.set_xlim(0, 1); axb.set_ylim(0, 1)
-        axb.set_xlabel("forecast probability", fontsize=7); axb.set_ylabel("observed frequency", fontsize=7)
-        axb.set_title("(c) calibration of the forecast", fontsize=8)
-    else:
-        axb.stackplot(fx, P[:, 0], P[:, 1], P[:, 2], colors=[BLUE, "#CBCBCB", RED], step="mid",
-                      labels=["cut", "hold", "hike"])
-        for c, lev, mk in (("hike", 0.96, "^"), ("cut", 0.04, "v")):
-            dd = [np.datetime64(d) for d in fd if labels[dates.index(d)] == c]
-            axb.scatter(dd, [lev] * len(dd), marker=mk, s=8, color="k", zorder=3, lw=0)
-        axb.set_ylim(0, 1); axb.set_ylabel("probability", fontsize=7); axb.grid(False)
-        axb.set_title("(c) forecast before each meeting", fontsize=8)
-        axb.xaxis.set_major_locator(matplotlib.dates.YearLocator(2))
-        axb.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%Y"))
-        axb.legend(fontsize=5.5, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, frameon=False,
-                   handlelength=1.0, columnspacing=0.8)
+    Y = np.array([{"cut": 0, "hold": 1, "hike": 2}[labels[dates.index(d)]] for d in fd])
+    rel = C.reliability(P, Y)
+    axb.plot([0, 1], [0, 1], ls="--", color="0.6", lw=.8)
+    for r in rel["bins"]:
+        axb.vlines(r["forecast"], *r["band"], color="0.75", lw=3, zorder=1)
+        axb.scatter(r["forecast"], r["observed"], s=6 + 1.5 * r["n"], color=RED, edgecolor="k", lw=.3, zorder=3)
+        lo = r["observed"] < .1
+        axb.text(r["forecast"] + .03, r["observed"] + (.035 if lo else -.035), f"{r['n']}", fontsize=5,
+                 va="bottom" if lo else "top")
+    axb.text(.97, .04, f"$n={rel['n']}$, $p={rel['spiegelhalter_p']:.2f}$", ha="right", fontsize=6,
+             transform=axb.transAxes)
+    axb.set_xlim(0, 1); axb.set_ylim(0, 1)
+    axb.set_xlabel("forecast probability", fontsize=7); axb.set_ylabel("observed frequency", fontsize=7)
+    axb.set_title("(c) calibration of the forecast", fontsize=8)
     axb.tick_params(labelsize=6)
 
     # (d) lead-lag: Kendall tau of each series with the fed-funds target level as the series is slid
@@ -416,25 +393,17 @@ def _plot(dates, idx, tgt, labels, fc, leadlag):
     # natural leader of the rate this cycle) and the static (no-briefing) index.
     axd = fig.add_subplot(gs[1, 2])
     shifts, ll_tau, cpi_tau, noc_tau = leadlag
-    axd.axvspan(0, shifts.max() + .4, color=RED, alpha=.05)      # "leads" region
     axd.axvline(0, color="k", lw=.7, alpha=.45)
     axd.plot(shifts, cpi_tau, ":", color="#999", lw=1.1, label="CPI (control)")
     axd.plot(shifts, noc_tau, "--", color=BLUE, lw=1.0, alpha=.75, label="static idx (control)")
     axd.plot(shifts, ll_tau, "-o", color=RED, lw=1.5, ms=2.6, label="PBI")
-    kbest = int(shifts[np.nanargmax(ll_tau)])
-    ib = list(shifts).index(kbest)
-    axd.annotate(rf"$\tau{{=}}{ll_tau[ib]:.2f}$ at +{kbest}", xy=(kbest, ll_tau[ib]),
-                 xytext=(kbest - .5, min(ll_tau[ib] + .1, .93)), fontsize=5.6, color=RED, ha="center")
-    axd.text(shifts.max(), .045, "series leads $\\rightarrow$", ha="right", va="bottom", fontsize=5.6,
-             color="0.35", style="italic")
     axd.set_xlabel("lead (meetings)", fontsize=7)
     axd.set_ylabel(r"Kendall $\tau$ w/ target level", fontsize=7)
-    axd.set_title("(d) the PBI leads the rate level", fontsize=8)
+    axd.set_title("(d) PBI vs. future target level", fontsize=8)
     axd.set_ylim(0, .98); axd.set_xticks(range(-2, 13, 2)); axd.tick_params(labelsize=6)
     axd.legend(fontsize=5.2, loc="lower right", handlelength=1.5, framealpha=.85)
 
-    out = "fig_index.pdf" if os.environ.get("FIG4C", "stack") == "stack" else f"fig_index_{os.environ['FIG4C']}.pdf"
-    fig.savefig(FIG / out, bbox_inches="tight"); plt.close(fig)
+    fig.savefig(FIG / "fig_index.pdf", bbox_inches="tight"); plt.close(fig)
 
 
 if __name__ == "__main__":
