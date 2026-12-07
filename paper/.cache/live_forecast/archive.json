@@ -96,5 +96,26 @@
   },
   "method": "neutral",
   "published": "2026-12-04"
+ },
+ {
+  "meeting": "2026-12-09",
+  "asof": "2026-12-07",
+  "p_cut": 0.0538,
+  "p_hold": 0.4689,
+  "p_hike": 0.4772,
+  "components": {
+   "vote": {
+    "p_cut": 0.0378,
+    "p_hold": 0.3084,
+    "p_hike": 0.6538
+   },
+   "hawkdove": {
+    "p_cut": 0.0698,
+    "p_hold": 0.6295,
+    "p_hike": 0.3006
+   }
+  },
+  "method": "neutral",
+  "published": "2026-12-07"
  }
 ]
