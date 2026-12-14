@@ -1,26 +1,26 @@
 {
- "meeting": "2026-12-09",
- "asof": "2026-12-07",
- "p_cut": 0.0538,
- "p_hold": 0.4689,
- "p_hike": 0.4772,
+ "meeting": "2027-01-27",
+ "asof": "2026-12-14",
+ "p_cut": 0.0152,
+ "p_hold": 0.496,
+ "p_hike": 0.4888,
  "components": {
   "vote": {
-   "p_cut": 0.0378,
-   "p_hold": 0.3084,
-   "p_hike": 0.6538
+   "p_cut": 0.0101,
+   "p_hold": 0.3327,
+   "p_hike": 0.6572
   },
   "hawkdove": {
-   "p_cut": 0.0698,
-   "p_hold": 0.6295,
-   "p_hike": 0.3006
+   "p_cut": 0.0203,
+   "p_hold": 0.6592,
+   "p_hike": 0.3205
   }
  },
- "s_hike": 0.6857,
- "s_cut": 0.0218,
+ "s_hike": 0.6708,
+ "s_cut": 0.0112,
  "n_members": 19,
  "n_questions": 25,
- "last_decision": "2026-10-28",
+ "last_decision": "2026-12-09",
  "history": [
   {
    "date": "2022-01-26",
@@ -294,6 +294,13 @@
    "p_cut": 0.0168,
    "p_hold": 0.4735,
    "p_hike": 0.5097
+  },
+  {
+   "date": "2026-12-09",
+   "label": "hike",
+   "p_cut": 0.0544,
+   "p_hold": 0.4783,
+   "p_hike": 0.4673
   }
  ]
 }

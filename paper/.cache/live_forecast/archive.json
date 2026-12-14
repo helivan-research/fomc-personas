@@ -56,7 +56,8 @@
   "p_hold": 0.5743,
   "p_hike": 0.3191,
   "method": "hikecut",
-  "published": "2026-11-02"
+  "published": "2026-11-02",
+  "outcome": "hike"
  },
  {
   "meeting": "2026-12-09",
@@ -65,7 +66,8 @@
   "p_hold": 0.5939,
   "p_hike": 0.297,
   "method": "hikecut",
-  "published": "2026-11-09"
+  "published": "2026-11-09",
+  "outcome": "hike"
  },
  {
   "meeting": "2026-12-09",
@@ -74,7 +76,8 @@
   "p_hold": 0.547,
   "p_hike": 0.3555,
   "method": "hikecut",
-  "published": "2026-12-03"
+  "published": "2026-12-03",
+  "outcome": "hike"
  },
  {
   "meeting": "2026-12-09",
@@ -95,7 +98,8 @@
    }
   },
   "method": "neutral",
-  "published": "2026-12-04"
+  "published": "2026-12-04",
+  "outcome": "hike"
  },
  {
   "meeting": "2026-12-09",
@@ -116,6 +120,28 @@
    }
   },
   "method": "neutral",
-  "published": "2026-12-07"
+  "published": "2026-12-07",
+  "outcome": "hike"
+ },
+ {
+  "meeting": "2027-01-27",
+  "asof": "2026-12-14",
+  "p_cut": 0.0152,
+  "p_hold": 0.496,
+  "p_hike": 0.4888,
+  "components": {
+   "vote": {
+    "p_cut": 0.0101,
+    "p_hold": 0.3327,
+    "p_hike": 0.6572
+   },
+   "hawkdove": {
+    "p_cut": 0.0203,
+    "p_hold": 0.6592,
+    "p_hike": 0.3205
+   }
+  },
+  "method": "neutral",
+  "published": "2026-12-14"
  }
 ]
